@@ -1,45 +1,127 @@
 # ResumeFit AI
 
-**ResumeFit AI** is an interactive resume analysis, ATS readiness scoring, and career coaching web app built with **Streamlit**, **Plotly**, and **Google Gemini**.
+<p align="center">
+  <strong>Interactive resume analysis, 100-point ATS readiness scoring, weighted career matching, and Gemini-powered coaching.</strong>
+</p>
 
-## Features
+<p align="center">
+  <a href="https://resumefit-ai-j9cugrzcekiltbhfkebp4d.streamlit.app/">
+    <img src="https://img.shields.io/badge/Live%20Demo-Streamlit%20App-6366f1?style=for-the-badge&logo=streamlit&logoColor=white" alt="Live Demo" />
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.11-22d3ee?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11" />
+  <img src="https://img.shields.io/badge/Powered%20by-Google%20Gemini-a855f7?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
+</p>
 
-- **Multi-Format Parsing** — Reads `PDF`, `DOCX` (including tables), and `TXT` resumes in memory.
-- **Alias-Aware Skill Engine** — Detects skills across 7 categories with synonym normalization (for example, `k8s` -> `Kubernetes`, `js` -> `JavaScript`, `postgres` -> `PostgreSQL`).
-- **Weighted Role Matching** — Ranks 11 career tracks (plus an optional pasted job description) using a 75% required / 25% preferred weighted score.
-- **100-Point ATS Readiness Checker** — Evaluates contact details, core headings, measurable metrics, action verbs, skill coverage, and document length.
-- **Animated Dashboard UI** — Midnight glassmorphic theme with ambient aurora backdrop, animated SVG score gauges, radar and donut charts, and interactive skill badges.
-- **4-Week Gemini Study Roadmap** — Generates a focused week-by-week project plan for closing missing required and preferred skills.
-- **PDF Report Export** — Exports a formatted summary report including match score, ATS checklist, skill gaps, and generated roadmap.
-- **AI Resume Coach** — Multi-turn Gemini chat grounded in your resume, ATS score, and target role with one-click starter prompts.
+**Live Demo:** [https://resumefit-ai-j9cugrzcekiltbhfkebp4d.streamlit.app/](https://resumefit-ai-j9cugrzcekiltbhfkebp4d.streamlit.app/)
+
+---
+
+## Overview
+
+**ResumeFit AI** helps job seekers evaluate technical resumes in seconds. Upload a `PDF`, `DOCX`, or `TXT` resume (and optionally paste a target job description) to get weighted role matches, an actionable ATS audit, skill gap visuals, a tailored 4-week study roadmap, a downloadable PDF report, and a context-aware AI resume coach.
+
+All resume parsing runs **in memory** for the active session and is never stored in a database.
+
+---
+
+## Key Features
+
+| Module | What It Does |
+| :--- | :--- |
+| **Multi-Format Parser** | Extracts text from `PDF`, `DOCX` (including tables), and `TXT` files with whitespace normalization. |
+| **Alias-Aware Skill Engine** | Matches **80 canonical skills across 7 categories**, resolving common synonyms (e.g., `k8s` → `Kubernetes`, `js` → `JavaScript`, `postgres` → `PostgreSQL`). |
+| **Weighted Role Matching** | Ranks **11 tech career tracks** (plus any pasted custom JD) using **75% required / 25% preferred** scoring. |
+| **100-Point ATS Checker** | Audits contact links, core sections, measurable metrics, action verbs, skill coverage, and document length with pass/improve feedback. |
+| **Interactive Visuals** | Midnight glassmorphic UI with animated SVG score gauges, progress bars, Plotly comparison bars, radar chart, and skill donut chart. |
+| **4-Week Gemini Roadmap** | Generates a concrete weekly study plan with hands-on tasks and sample resume bullets for missing skills. |
+| **PDF Report Export** | Builds a formatted PDF summarizing role fit, required/preferred gaps, ATS checklist, and generated roadmap. |
+| **AI Resume Coach** | Multi-turn coaching chat grounded in your resume, ATS results, and target role, complete with one-click starter prompts. |
+
+---
+
+## How It Works
+
+```text
+Upload Resume (PDF / DOCX / TXT) + Optional Job Description
+                           │
+                           ▼
+        src/document_reader.py  ──► Text & Structural Signals
+                           │
+              ┌────────────┴────────────┐
+              ▼                         ▼
+    src/skill_engine.py        src/ats_scorer.py
+ (80 Skills + 11 Role Fits)   (100-Point ATS Audit)
+              │                         │
+              └────────────┬────────────┘
+                           ▼
+             app.py (5-Tab Animated Dashboard)
+      Role Matches · ATS Checker · Skill Gaps · Roadmap · Coach
+              │                         │
+              ▼                         ▼
+     src/gemini_client.py       src/pdf_export.py
+   (4-Week Plan & AI Chat)    (Downloadable PDF Report)
+```
+
+---
+
+## ATS Scoring Rubric (100 Points)
+
+| Category | Max Points | Evaluated Signals |
+| :--- | :---: | :--- |
+| **Contact & Links** | 20 | Email, phone number, LinkedIn, and GitHub visibility |
+| **Core Sections** | 25 | Summary/Profile, Experience, Education, Projects, and Skills headings |
+| **Measurable Impact** | 20 | Quantified metrics (`%`, user/request counts, latency, dollar figures) |
+| **Action Verbs** | 15 | Strong engineering verbs (`Built`, `Designed`, `Optimized`, `Deployed`, etc.) |
+| **Skill Coverage** | 10 | Distinct technical skills detected from the catalog |
+| **Document Length** | 10 | Optimal scannable word count range (280–950 words) |
+
+---
 
 ## Project Structure
 
 ```text
 ResumeFit-AI/
-├── app.py                   # Streamlit dashboard & tab navigation
-├── requirements.txt         # Python dependencies
-├── Dockerfile               # Container deployment config
+├── app.py                   # Streamlit dashboard & 5-tab navigation
+├── requirements.txt         # Lean Python dependencies
+├── Dockerfile               # Python 3.11 container configuration
 ├── .streamlit/
-│   └── config.toml          # Custom dark theme configuration
+│   └── config.toml          # Midnight dark theme palette
 ├── data/
-│   ├── careers.json         # Career track definitions (required & preferred skills)
-│   └── skills_catalog.json  # Categorized skill taxonomy with aliases
+│   ├── careers.json         # 11 career track definitions (required & preferred skills)
+│   └── skills_catalog.json  # 80 canonical skills with synonym aliases
 └── src/
     ├── __init__.py
-    ├── ats_scorer.py        # 100-point ATS readiness audit engine
-    ├── document_reader.py   # PDF, DOCX, and TXT parser + structural signals
-    ├── gemini_client.py     # Direct google-genai roadmap & coaching client
+    ├── ats_scorer.py        # 100-point ATS readiness scoring engine
+    ├── document_reader.py   # PDF, DOCX, and TXT parser + structural signal extractor
+    ├── gemini_client.py     # Direct google-genai client with model fallback
     ├── pdf_export.py        # Styled FPDF report generator
     ├── skill_engine.py      # Alias-aware extraction & weighted scoring
-    └── styles.py            # Custom CSS animations & reusable HTML components
+    └── styles.py            # Glassmorphic CSS, animations, and reusable UI widgets
 ```
+
+---
+
+## Configuration
+
+| Variable | Required | Description |
+| :--- | :---: | :--- |
+| `GEMINI_API_KEY` | For Roadmap & AI Coach | Your Google AI Studio Gemini API key. |
+| `GEMINI_MODEL` | Optional | Override the default model fallback chain (`gemini-3.5-flash` → `gemini-2.5-flash` → `gemini-flash-latest`). |
+
+> **Tip:** Role matching, ATS scoring, skill gap visuals, and PDF export work even without a Gemini API key.
+
+---
 
 ## Run Locally
 
 ```bash
+git clone https://github.com/aaashishguptaaa/ResumeFit-AI.git
+cd ResumeFit-AI
+
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate      # Windows
+# source .venv/bin/activate # macOS / Linux
+
 pip install -r requirements.txt
 ```
 
@@ -49,20 +131,42 @@ Create a `.env` file in the project root:
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-Start the app:
+Launch the app:
 
 ```bash
 streamlit run app.py
 ```
 
+---
+
+## Run with Docker
+
+```bash
+docker build -t resumefit-ai .
+docker run -p 8501:8501 --env-file .env resumefit-ai
+```
+
+Then open [http://localhost:8501](http://localhost:8501).
+
+---
+
 ## Deploy on Streamlit Community Cloud
 
-1. Push this repository to GitHub.
-2. Open [share.streamlit.io](https://share.streamlit.io) and select your repository, branch `main`, and main file `app.py`.
+1. Open [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+2. Select repository `aaashishguptaaa/ResumeFit-AI`, branch `main`, and main file `app.py`.
 3. Under **Advanced settings**, choose Python **3.11** and add your secret:
 
 ```toml
 GEMINI_API_KEY = "your_gemini_api_key_here"
 ```
 
-4. Click **Deploy**.
+4. Click **Save** and **Deploy**.
+
+---
+
+## Tech Stack
+
+- **Frontend:** Streamlit, Custom CSS animations, Plotly
+- **Parsing & Scoring:** `pypdf`, `python-docx`, `pandas`, Python `re`
+- **AI Engine:** `google-genai` (Google Gemini)
+- **Reporting:** `fpdf`
