@@ -21,11 +21,35 @@ def _model_candidates() -> list[str]:
     return list(DEFAULT_MODEL_CANDIDATES)
 
 
+def _clean_api_key(raw_key: str) -> str:
+    return raw_key.strip().strip('"').strip("'")
+
+
+def _friendly_auth_error(exc: Exception) -> str | None:
+    msg = str(exc)
+    if "ACCESS_TOKEN_TYPE_UNSUPPORTED" in msg or "401" in msg or "UNAUTHENTICATED" in msg:
+        return (
+            "**Gemini API authentication failed (401 / invalid or unsupported key).**\n\n"
+            "How to fix it:\n"
+            "1. Open [Google AI Studio](https://aistudio.google.com/apikey) and create a fresh API key in a new project (check that **Generative Language API** is allowed if you set API restrictions).\n"
+            "2. Open **Streamlit Cloud -> Manage app -> Settings -> Secrets** and save:\n"
+            "   `GEMINI_API_KEY = \"your_new_key_here\"`\n"
+            "3. Click **Save**, wait 1 minute, then **Reboot app**."
+        )
+    if "API_KEY_INVALID" in msg or "API key not valid" in msg:
+        return (
+            "**Your Gemini API key appears invalid.** "
+            "Double-check that you copied the full key without extra spaces and updated it in **Settings -> Secrets**."
+        )
+    return None
+
+
 def _generate_with_fallback(api_key: str, prompt: str) -> str:
-    if not api_key:
+    cleaned_key = _clean_api_key(api_key)
+    if not cleaned_key:
         return "Gemini API key is missing. Add `GEMINI_API_KEY` in your `.env` file or Streamlit Secrets."
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=cleaned_key)
     last_error: Exception | None = None
     for model_name in _model_candidates():
         try:
@@ -36,6 +60,9 @@ def _generate_with_fallback(api_key: str, prompt: str) -> str:
             if response and response.text:
                 return response.text.strip()
         except Exception as exc:
+            auth_help = _friendly_auth_error(exc)
+            if auth_help:
+                return auth_help
             last_error = exc
             continue
 
