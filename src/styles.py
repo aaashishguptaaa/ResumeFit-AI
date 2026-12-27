@@ -12,9 +12,11 @@ APP_CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 :root {
-    --bg-base: #070b14;
-    --card-bg: rgba(15, 23, 42, 0.72);
-    --card-border: rgba(148, 163, 184, 0.16);
+    --bg-base: #060912;
+    --card-bg: rgba(13, 20, 36, 0.72);
+    --card-strong: rgba(15, 23, 42, 0.88);
+    --card-border: rgba(148, 163, 184, 0.15);
+    --card-highlight: rgba(255, 255, 255, 0.08);
     --card-hover: rgba(56, 189, 248, 0.45);
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
@@ -30,63 +32,91 @@ html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Clean chrome */
+#MainMenu { visibility: hidden; }
+footer { visibility: hidden; }
+header[data-testid="stHeader"] {
+    background: rgba(6, 9, 18, 0.65);
+    backdrop-filter: blur(10px);
+}
+
 .stApp {
     background:
-        radial-gradient(circle at 10% 8%, rgba(34, 211, 238, 0.15), transparent 34%),
-        radial-gradient(circle at 86% 12%, rgba(99, 102, 241, 0.18), transparent 36%),
-        radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.12), transparent 40%),
+        radial-gradient(circle at 8% 6%, rgba(34, 211, 238, 0.14), transparent 32%),
+        radial-gradient(circle at 88% 10%, rgba(99, 102, 241, 0.19), transparent 34%),
+        radial-gradient(circle at 52% 94%, rgba(168, 85, 247, 0.12), transparent 38%),
         var(--bg-base);
     color: var(--text-main);
     overflow-x: hidden;
 }
 
+/* Subtle dot-grid background overlay */
 .stApp::before {
     content: "";
     position: fixed;
-    inset: -15%;
+    inset: 0;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Drifting ambient aurora */
+.stApp::after {
+    content: "";
+    position: fixed;
+    inset: -20%;
     background:
-        radial-gradient(circle at 28% 32%, rgba(34, 211, 238, 0.055), transparent 28%),
-        radial-gradient(circle at 72% 68%, rgba(168, 85, 247, 0.06), transparent 32%);
-    animation: auroraFloat 18s ease-in-out infinite alternate;
+        radial-gradient(circle at 26% 30%, rgba(34, 211, 238, 0.06), transparent 28%),
+        radial-gradient(circle at 74% 66%, rgba(168, 85, 247, 0.065), transparent 32%);
+    animation: auroraFloat 20s ease-in-out infinite alternate;
     pointer-events: none;
     z-index: 0;
 }
 
 .main .block-container {
-    max-width: 1220px;
-    padding-top: 1.8rem;
-    padding-bottom: 4rem;
+    max-width: 1240px;
+    padding-top: 1.6rem;
+    padding-bottom: 3.5rem;
     position: relative;
     z-index: 1;
 }
 
+/* Sidebar */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, rgba(9, 14, 26, 0.97) 0%, rgba(7, 11, 20, 0.99) 100%);
+    background: linear-gradient(180deg, rgba(8, 12, 24, 0.97) 0%, rgba(6, 9, 18, 0.99) 100%);
     border-right: 1px solid var(--card-border);
 }
 
 div[data-testid="stFileUploader"] {
-    background: rgba(15, 23, 42, 0.65);
+    background: rgba(15, 23, 42, 0.68);
     border: 1px dashed rgba(34, 211, 238, 0.45);
     border-radius: 14px;
-    padding: 0.7rem;
+    padding: 0.72rem;
     transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 div[data-testid="stFileUploader"]:hover {
     border-color: var(--indigo);
-    box-shadow: 0 0 24px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 0 26px rgba(99, 102, 241, 0.24);
     transform: translateY(-1px);
 }
 
 @keyframes auroraFloat {
     0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(2.5%, -2%) scale(1.06); }
+    100% { transform: translate(3%, -2%) scale(1.07); }
 }
 
 @keyframes riseIn {
     0% { opacity: 0; transform: translateY(16px); }
     100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gentleFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
 }
 
 @keyframes titleFlow {
@@ -96,7 +126,7 @@ div[data-testid="stFileUploader"]:hover {
 }
 
 @keyframes livePulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
     50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
 }
 
@@ -108,7 +138,7 @@ div[data-testid="stFileUploader"]:hover {
     from { stroke-dashoffset: 339.29; }
 }
 
-/* Sidebar Brand */
+/* Sidebar brand */
 .brand-row {
     display: flex;
     align-items: center;
@@ -128,32 +158,32 @@ div[data-testid="stFileUploader"]:hover {
     justify-content: center;
     font-weight: 800;
     font-size: 0.95rem;
-    color: #070b14;
-    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+    color: #060912;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.38);
 }
 
-.brand-name {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--text-main);
-    line-height: 1.1;
-}
+.brand-name { font-size: 1.05rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+.brand-tag { font-size: 0.72rem; color: #64748b; }
 
-.brand-tag {
-    font-size: 0.72rem;
-    color: #64748b;
-}
-
-/* Hero Banner */
+/* Hero */
 .hero-box {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 1.5rem;
+    align-items: center;
     padding: 2rem 2.2rem;
     border-radius: 22px;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(24, 24, 62, 0.62));
-    border: 1px solid rgba(99, 102, 241, 0.28);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(14px);
-    margin-bottom: 1.4rem;
+    background: linear-gradient(135deg, rgba(13, 20, 38, 0.92), rgba(26, 23, 66, 0.65));
+    border: 1px solid rgba(99, 102, 241, 0.32);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--card-highlight);
+    backdrop-filter: blur(16px);
+    margin-bottom: 1.35rem;
     animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-compact {
+    grid-template-columns: 1fr;
+    padding: 1.5rem 1.85rem;
 }
 
 .hero-pill {
@@ -165,11 +195,11 @@ div[data-testid="stFileUploader"]:hover {
     background: rgba(16, 185, 129, 0.1);
     border: 1px solid rgba(16, 185, 129, 0.32);
     color: #6ee7b7;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 700;
     letter-spacing: 0.09em;
     text-transform: uppercase;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.85rem;
 }
 
 .pulse-dot {
@@ -181,12 +211,12 @@ div[data-testid="stFileUploader"]:hover {
 }
 
 .hero-heading {
-    margin: 0 0 0.6rem 0;
-    font-size: clamp(2.1rem, 4.2vw, 3.15rem);
+    margin: 0 0 0.55rem 0;
+    font-size: clamp(2rem, 4vw, 3.1rem);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 1.08;
-    background: linear-gradient(90deg, #f8fafc 0%, #67e8f9 32%, #818cf8 66%, #c084fc 100%);
+    line-height: 1.07;
+    background: linear-gradient(90deg, #f8fafc 0%, #67e8f9 30%, #818cf8 66%, #c084fc 100%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -197,25 +227,67 @@ div[data-testid="stFileUploader"]:hover {
 .hero-desc {
     margin: 0;
     color: #cbd5e1;
-    font-size: 1.02rem;
+    font-size: 1rem;
     line-height: 1.65;
-    max-width: 740px;
+    max-width: 680px;
 }
 
-/* Landing grids */
-.grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+/* Floating hero preview card (landing only) */
+.preview-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
 }
 
-.grid-4 {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.9rem;
-    margin-bottom: 1.3rem;
+.preview-card {
+    background: rgba(8, 13, 27, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--card-highlight);
+    animation: gentleFloat 5s ease-in-out infinite;
 }
+
+.preview-card.p2 {
+    animation-delay: -1.7s;
+    margin-left: 1.2rem;
+}
+
+.preview-card.p3 {
+    animation-delay: -3.2s;
+    margin-left: 0.4rem;
+}
+
+.preview-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-bottom: 0.35rem;
+}
+
+.preview-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.preview-chip {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.chip-ok { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+.chip-info { background: rgba(34, 211, 238, 0.12); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.32); }
+.chip-warn { background: rgba(245, 158, 11, 0.13); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.32); }
+
+/* Grids */
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.15rem; }
 
 .glass-tile {
     background: var(--card-bg);
@@ -223,7 +295,8 @@ div[data-testid="stFileUploader"]:hover {
     border-radius: 16px;
     padding: 1.2rem 1.3rem;
     backdrop-filter: blur(12px);
-    animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow: inset 0 1px 0 var(--card-highlight);
+    animation: riseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     height: 100%;
 }
@@ -231,13 +304,13 @@ div[data-testid="stFileUploader"]:hover {
 .glass-tile:hover {
     transform: translateY(-4px);
     border-color: var(--card-hover);
-    box-shadow: 0 14px 36px rgba(34, 211, 238, 0.12);
+    box-shadow: 0 16px 38px rgba(34, 211, 238, 0.12), inset 0 1px 0 var(--card-highlight);
 }
 
-.d1 { animation-delay: 0.06s; }
-.d2 { animation-delay: 0.12s; }
-.d3 { animation-delay: 0.18s; }
-.d4 { animation-delay: 0.24s; }
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.11s; }
+.d3 { animation-delay: 0.17s; }
+.d4 { animation-delay: 0.23s; }
 
 .tile-icon {
     width: 40px;
@@ -247,52 +320,56 @@ div[data-testid="stFileUploader"]:hover {
     align-items: center;
     justify-content: center;
     font-size: 1.15rem;
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(99, 102, 241, 0.22));
-    border: 1px solid rgba(99, 102, 241, 0.28);
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(99, 102, 241, 0.24));
+    border: 1px solid rgba(99, 102, 241, 0.3);
     margin-bottom: 0.8rem;
 }
 
-.tile-title {
-    margin: 0 0 0.3rem 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-main);
-}
+.tile-title { margin: 0 0 0.3rem 0; font-size: 1rem; font-weight: 700; color: var(--text-main); }
+.tile-text { margin: 0; font-size: 0.87rem; color: var(--text-muted); line-height: 1.55; }
 
-.tile-text {
-    margin: 0;
-    font-size: 0.87rem;
-    color: var(--text-muted);
-    line-height: 1.55;
-}
-
-.kpi-tag {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--text-muted);
-    margin-bottom: 0.35rem;
-}
-
-.kpi-num {
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: var(--text-main);
-    line-height: 1.15;
-}
-
+/* KPI */
+.kpi-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 0.35rem; }
+.kpi-num { font-size: 1.55rem; font-weight: 800; color: var(--text-main); line-height: 1.15; }
 .kpi-num.grad {
     background: linear-gradient(90deg, #67e8f9, #818cf8);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
+.kpi-note { font-size: 0.76rem; color: #94a3b8; margin-top: 0.3rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-.kpi-note {
-    font-size: 0.77rem;
-    color: #64748b;
-    margin-top: 0.22rem;
+/* Spotlight banner */
+.spotlight {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.9rem 1.2rem;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), rgba(99, 102, 241, 0.12));
+    border: 1px solid rgba(99, 102, 241, 0.28);
+    margin-bottom: 1.15rem;
+    animation: riseIn 0.5s ease both;
+}
+
+.spotlight-title { font-size: 0.92rem; font-weight: 700; color: #f8fafc; }
+.spotlight-sub { font-size: 0.8rem; color: #94a3b8; }
+
+/* Sample bar */
+.sample-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.55rem 0.95rem;
+    border-radius: 11px;
+    background: rgba(34, 211, 238, 0.09);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    color: #a5f3fc;
+    font-size: 0.83rem;
+    font-weight: 600;
+    margin-bottom: 0.9rem;
 }
 
 /* Flow strip */
@@ -300,26 +377,21 @@ div[data-testid="stFileUploader"]:hover {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
-    padding: 1.1rem 1.35rem;
+    padding: 1.15rem 1.35rem;
     border-radius: 16px;
-    background: rgba(15, 23, 42, 0.55);
+    background: rgba(15, 23, 42, 0.56);
     border: 1px solid var(--card-border);
-    animation: riseIn 0.65s ease 0.2s both;
+    animation: riseIn 0.65s ease 0.18s both;
 }
 
-.flow-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-}
-
+.flow-item { display: flex; align-items: flex-start; gap: 12px; }
 .flow-idx {
     flex-shrink: 0;
     width: 28px;
     height: 28px;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--cyan), var(--indigo));
-    color: #070b14;
+    color: #060912;
     font-weight: 800;
     font-size: 0.8rem;
     display: flex;
@@ -327,7 +399,7 @@ div[data-testid="stFileUploader"]:hover {
     justify-content: center;
 }
 
-/* Role Cards */
+/* Role list */
 .role-row {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -335,22 +407,16 @@ div[data-testid="stFileUploader"]:hover {
     padding: 0.95rem 1.1rem;
     margin-bottom: 0.72rem;
     animation: riseIn 0.45s ease both;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .role-row:hover {
     transform: translateX(4px);
     border-color: var(--cyan);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
 }
 
-.role-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 0.5rem;
-}
-
+.role-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0.5rem; }
 .role-badge {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
@@ -361,43 +427,13 @@ div[data-testid="stFileUploader"]:hover {
     padding: 2px 7px;
     border-radius: 6px;
 }
+.role-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-left: 7px; }
+.role-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: 700; color: #a5b4fc; }
+.bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; }
+.bar-fg { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--violet)); animation: fillBar 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.role-sub { margin-top: 0.45rem; font-size: 0.76rem; color: var(--text-muted); }
 
-.role-title {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--text-main);
-    margin-left: 7px;
-}
-
-.role-pct {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: #a5b4fc;
-}
-
-.bar-bg {
-    width: 100%;
-    height: 8px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.14);
-    overflow: hidden;
-}
-
-.bar-fg {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--violet));
-    animation: fillBar 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.role-sub {
-    margin-top: 0.45rem;
-    font-size: 0.76rem;
-    color: var(--text-muted);
-}
-
-/* Gauge Ring */
+/* Ring gauge */
 .ring-panel {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -407,61 +443,30 @@ div[data-testid="stFileUploader"]:hover {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    box-shadow: inset 0 1px 0 var(--card-highlight);
     animation: riseIn 0.55s ease both;
 }
 
-.ring-wrap {
-    position: relative;
-    width: 150px;
-    height: 150px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+.ring-wrap { position: relative; width: 156px; height: 156px; display: flex; align-items: center; justify-content: center; }
+.ring-svg { width: 156px; height: 156px; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(148, 163, 184, 0.16); stroke-width: 11; }
+.ring-val { fill: none; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 339.29; animation: strokeIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ring-text { position: absolute; text-align: center; }
+.ring-num { font-family: 'JetBrains Mono', monospace; font-size: 1.75rem; font-weight: 800; color: var(--text-main); line-height: 1; }
+.ring-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-top: 4px; }
 
-.ring-svg {
-    width: 150px;
-    height: 150px;
-    transform: rotate(-90deg);
+/* Signal matrix chips */
+.signal-group {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    margin-top: 0.85rem;
+    animation: riseIn 0.5s ease both;
 }
+.signal-head { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #94a3b8; margin-bottom: 0.5rem; }
 
-.ring-track {
-    fill: none;
-    stroke: rgba(148, 163, 184, 0.16);
-    stroke-width: 11;
-}
-
-.ring-val {
-    fill: none;
-    stroke-width: 11;
-    stroke-linecap: round;
-    stroke-dasharray: 339.29;
-    animation: strokeIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.ring-text {
-    position: absolute;
-    text-align: center;
-}
-
-.ring-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 1.7rem;
-    font-weight: 800;
-    color: var(--text-main);
-    line-height: 1;
-}
-
-.ring-lbl {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-top: 4px;
-}
-
-/* Skill Badges */
+/* Skill groups & badges */
 .cat-panel {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -470,22 +475,8 @@ div[data-testid="stFileUploader"]:hover {
     margin-bottom: 0.72rem;
     animation: riseIn 0.45s ease both;
 }
-
-.cat-head {
-    font-size: 0.76rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: #93c5fd;
-    margin-bottom: 0.55rem;
-}
-
-.badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-}
-
+.cat-head { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #93c5fd; margin-bottom: 0.55rem; }
+.badges { display: flex; flex-wrap: wrap; gap: 7px; }
 .badge {
     display: inline-flex;
     align-items: center;
@@ -494,17 +485,16 @@ div[data-testid="stFileUploader"]:hover {
     font-size: 0.79rem;
     font-weight: 600;
     font-family: 'JetBrains Mono', monospace;
-    transition: transform 0.16s ease;
+    transition: transform 0.16s ease, filter 0.16s ease;
 }
-
-.badge:hover { transform: translateY(-2px); }
-
+.badge:hover { transform: translateY(-2px); filter: brightness(1.1); }
 .b-neutral { background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.36); color: #c7d2fe; }
 .b-ok { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
 .b-req { background: rgba(251, 113, 133, 0.13); border: 1px solid rgba(251, 113, 133, 0.38); color: #fda4af; }
 .b-pref { background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.36); color: #fcd34d; }
+.b-miss { background: rgba(148, 163, 184, 0.08); border: 1px solid rgba(148, 163, 184, 0.2); color: #94a3b8; }
 
-/* ATS check cards */
+/* ATS check rows */
 .ats-row {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -513,21 +503,14 @@ div[data-testid="stFileUploader"]:hover {
     margin-bottom: 0.65rem;
     animation: riseIn 0.45s ease both;
 }
-
-.ats-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.3rem;
-}
-
+.ats-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.32rem; }
 .ats-title { font-weight: 700; font-size: 0.92rem; color: var(--text-main); }
-.ats-score { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; font-weight: 700; }
+.ats-score { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; }
 .ats-pass { color: #34d399; }
 .ats-warn { color: #fbbf24; }
-.ats-tip { font-size: 0.82rem; color: var(--text-muted); margin: 0; }
+.ats-tip { font-size: 0.82rem; color: var(--text-muted); margin: 0.35rem 0 0 0; }
 
-/* Roadmap header */
+/* Roadmap banner */
 .plan-banner {
     background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(99, 102, 241, 0.16));
     border: 1px solid rgba(99, 102, 241, 0.32);
@@ -537,14 +520,14 @@ div[data-testid="stFileUploader"]:hover {
     animation: riseIn 0.5s ease both;
 }
 
-/* Tabs & Buttons */
+/* Tabs */
 .stTabs [data-baseweb="tab-list"] {
     gap: 8px;
-    background: rgba(15, 23, 42, 0.68);
+    background: rgba(13, 20, 36, 0.78);
     padding: 6px;
     border-radius: 14px;
     border: 1px solid var(--card-border);
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.25rem;
 }
 
 .stTabs [data-baseweb="tab"] {
@@ -559,17 +542,14 @@ div[data-testid="stFileUploader"]:hover {
     transition: all 0.2s ease;
 }
 
-.stTabs [data-baseweb="tab"]:hover {
-    color: #f8fafc;
-    background: rgba(148, 163, 184, 0.08);
-}
-
+.stTabs [data-baseweb="tab"]:hover { color: #f8fafc; background: rgba(148, 163, 184, 0.08); }
 .stTabs [aria-selected="true"] {
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(99, 102, 241, 0.3)) !important;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(99, 102, 241, 0.32)) !important;
     color: #f8fafc !important;
-    box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.45);
+    box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.48);
 }
 
+/* Buttons */
 .stButton > button,
 .stDownloadButton > button {
     border-radius: 11px;
@@ -590,7 +570,7 @@ div[data-testid="stFileUploader"]:hover {
 }
 
 div[data-testid="stChatMessage"] {
-    background: rgba(15, 23, 42, 0.72);
+    background: rgba(13, 20, 36, 0.78);
     border: 1px solid var(--card-border);
     border-radius: 14px;
     padding: 0.85rem 1rem;
@@ -598,12 +578,31 @@ div[data-testid="stChatMessage"] {
     animation: riseIn 0.32s ease both;
 }
 
-@media (max-width: 900px) {
+.rf-footer {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--card-border);
+    text-align: center;
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+@media (max-width: 960px) {
+    .hero-box { grid-template-columns: 1fr; }
+    .preview-card.p2, .preview-card.p3 { margin-left: 0; }
     .grid-3, .flow-strip { grid-template-columns: 1fr; }
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
 """
+
+
+def _verdict(score: float, high: str, mid: str, low: str) -> tuple[str, str]:
+    if score >= 80:
+        return high, "chip-ok"
+    if score >= 55:
+        return mid, "chip-info"
+    return low, "chip-warn"
 
 
 def inject_theme() -> None:
@@ -625,17 +624,47 @@ def render_brand() -> None:
     )
 
 
-def render_hero() -> None:
-    st.markdown(
-        """
+def render_hero(show_preview: bool = False) -> None:
+    if show_preview:
+        st.markdown(
+            """
 <div class="hero-box">
-<div class="hero-pill"><span class="pulse-dot"></span>Live AI Analysis Engine</div>
+<div>
+<div class="hero-pill"><span class="pulse-dot"></span>Live AI Career Studio</div>
 <h1 class="hero-heading">ResumeFit AI</h1>
 <p class="hero-desc">Score your resume for ATS readiness, match against weighted industry role profiles, uncover required vs preferred skill gaps, and build a 4-week study roadmap with Gemini AI.</p>
 </div>
+<div class="preview-stack">
+<div class="preview-card">
+<div class="preview-top"><span>Weighted Role Match</span><span class="preview-chip chip-ok">Strong Fit</span></div>
+<div class="preview-val">88.4% &middot; Full-Stack</div>
+</div>
+<div class="preview-card p2">
+<div class="preview-top"><span>ATS Readiness Audit</span><span class="preview-chip chip-info">ATS Ready</span></div>
+<div class="preview-val">91 / 100</div>
+</div>
+<div class="preview-card p3">
+<div class="preview-top"><span>AI Study Plan</span><span class="preview-chip chip-warn">Gemini Ready</span></div>
+<div class="preview-val">4-Week Action Plan</div>
+</div>
+</div>
+</div>
 """,
-        unsafe_allow_html=True,
-    )
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            """
+<div class="hero-box hero-compact">
+<div>
+<div class="hero-pill"><span class="pulse-dot"></span>Analysis Complete</div>
+<h1 class="hero-heading" style="font-size:clamp(1.7rem, 3vw, 2.35rem);">ResumeFit AI</h1>
+<p class="hero-desc" style="font-size:0.95rem;">Explore your weighted role matches, ATS readiness audit, priority skill gaps, 4-week roadmap, and AI coach below.</p>
+</div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
 
 
 def render_welcome_cards() -> None:
@@ -645,17 +674,17 @@ def render_welcome_cards() -> None:
 <div class="glass-tile d1">
 <div class="tile-icon">&#127919;</div>
 <h3 class="tile-title">Weighted Role Matching</h3>
-<p class="tile-text">Alias-aware skill extraction scores required skills (75%) and preferred skills (25%) across 11 tech career tracks plus custom JDs.</p>
+<p class="tile-text">Alias-aware skill engine scores required skills (75%) and preferred skills (25%) across 11 tech tracks plus custom job descriptions.</p>
 </div>
 <div class="glass-tile d2">
 <div class="tile-icon">&#9989;</div>
 <h3 class="tile-title">100-Point ATS Checker</h3>
-<p class="tile-text">Audits contact details, core resume headings, measurable impact metrics, action verbs, and document length with actionable fixes.</p>
+<p class="tile-text">Audits contact details, core headings, measurable impact metrics, action verbs, skill coverage, and length with concrete tips.</p>
 </div>
 <div class="glass-tile d3">
 <div class="tile-icon">&#129302;</div>
 <h3 class="tile-title">Gemini Roadmap &amp; Coach</h3>
-<p class="tile-text">Generates a concrete 4-week project plan, downloadable PDF report, and multi-turn resume coaching grounded in your text.</p>
+<p class="tile-text">Generates a focused 4-week study plan, styled PDF export, and multi-turn resume coaching grounded in your text.</p>
 </div>
 </div>
 
@@ -663,22 +692,22 @@ def render_welcome_cards() -> None:
 <div class="flow-item">
 <div class="flow-idx">1</div>
 <div>
-<p class="tile-title" style="font-size:0.9rem;">Upload Resume</p>
-<p class="tile-text" style="font-size:0.8rem;">PDF, DOCX, or TXT processed strictly in memory.</p>
+<p class="tile-title" style="font-size:0.9rem;">Upload or Try a Sample</p>
+<p class="tile-text" style="font-size:0.8rem;">Drop a PDF/DOCX/TXT or click a sample below.</p>
 </div>
 </div>
 <div class="flow-item">
 <div class="flow-idx">2</div>
 <div>
 <p class="tile-title" style="font-size:0.9rem;">Inspect Scores &amp; Gaps</p>
-<p class="tile-text" style="font-size:0.8rem;">View role match gauges, ATS audit, and radar charts.</p>
+<p class="tile-text" style="font-size:0.8rem;">Review animated gauges, ATS audit, and radar charts.</p>
 </div>
 </div>
 <div class="flow-item">
 <div class="flow-idx">3</div>
 <div>
 <p class="tile-title" style="font-size:0.9rem;">Build &amp; Refine</p>
-<p class="tile-text" style="font-size:0.8rem;">Generate a 4-week roadmap and sharpen bullets with AI.</p>
+<p class="tile-text" style="font-size:0.8rem;">Create your 4-week roadmap and sharpen bullets with AI.</p>
 </div>
 </div>
 </div>
@@ -688,23 +717,25 @@ def render_welcome_cards() -> None:
 
 
 def render_kpis(skill_count: int, best_role: str, match_score: float, ats_score: int) -> None:
+    fit_lbl, fit_cls = _verdict(match_score, "Strong Fit", "Competitive", "Early Match")
+    ats_lbl, ats_cls = _verdict(ats_score, "ATS Ready", "Solid Draft", "Needs Polish")
     st.markdown(
         f"""
 <div class="grid-4">
 <div class="glass-tile d1">
 <div class="kpi-tag">Top Match Role</div>
-<div class="kpi-num" style="font-size:1.15rem;">{html.escape(best_role)}</div>
-<div class="kpi-note">Weighted skill fit</div>
+<div class="kpi-num" style="font-size:1.12rem;">{html.escape(best_role)}</div>
+<div class="kpi-note">Weighted skill ranking</div>
 </div>
 <div class="glass-tile d2">
 <div class="kpi-tag">Match Score</div>
 <div class="kpi-num grad">{match_score:.1f}%</div>
-<div class="kpi-note">Required + preferred</div>
+<div class="kpi-note"><span class="preview-chip {fit_cls}">{fit_lbl}</span></div>
 </div>
 <div class="glass-tile d3">
 <div class="kpi-tag">ATS Readiness</div>
 <div class="kpi-num grad">{ats_score}/100</div>
-<div class="kpi-note">Format &amp; content audit</div>
+<div class="kpi-note"><span class="preview-chip {ats_cls}">{ats_lbl}</span></div>
 </div>
 <div class="glass-tile d4">
 <div class="kpi-tag">Skills Detected</div>
@@ -713,6 +744,37 @@ def render_kpis(skill_count: int, best_role: str, match_score: float, ats_score:
 </div>
 </div>
 """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_spotlight(best_role: dict[str, Any], runner_up: dict[str, Any] | None) -> None:
+    gap_note = ""
+    if runner_up:
+        delta = best_role["match_score"] - runner_up["match_score"]
+        gap_note = f" · +{delta:.1f}% ahead of {html.escape(runner_up['role'])}"
+    req_left = len(best_role["required_missing"])
+    action = (
+        f"Close {req_left} required skill gap{'s' if req_left != 1 else ''} to boost interview readiness."
+        if req_left
+        else "All required skills covered—focus on quantified impact and preferred skills."
+    )
+    st.markdown(
+        f"""
+<div class="spotlight">
+<div>
+<div class="spotlight-title">Best Fit: {html.escape(best_role['role'])} ({best_role['match_score']:.1f}%){gap_note}</div>
+<div class="spotlight-sub">{html.escape(action)}</div>
+</div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+
+def render_sample_banner(label: str) -> None:
+    st.markdown(
+        f'<div class="sample-banner">&#10024; Viewing sample resume: {html.escape(label)} &mdash; upload your own file in the sidebar anytime.</div>',
         unsafe_allow_html=True,
     )
 
@@ -763,9 +825,39 @@ def render_ring_gauge(value: float, caption: str, subtitle: str, grad_id: str = 
 <div class="ring-lbl">{html.escape(subtitle)}</div>
 </div>
 </div>
-<div style="margin-top:0.7rem; font-size:0.9rem; font-weight:700; color:#e2e8f0; text-align:center;">
+<div style="margin-top:0.75rem; font-size:0.9rem; font-weight:700; color:#e2e8f0; text-align:center;">
 {html.escape(caption)}
 </div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+
+def render_signal_matrix(signals: dict[str, Any]) -> None:
+    contact_items = [
+        ("Email", signals.get("email_found", False)),
+        ("Phone", signals.get("phone_found", False)),
+        ("LinkedIn", signals.get("linkedin_found", False)),
+        ("GitHub", signals.get("github_found", False)),
+    ]
+    section_items = list(signals.get("sections_present", {}).items())
+
+    c_badges = "".join(
+        f'<span class="badge {"b-ok" if ok else "b-miss"}">{"✓ " if ok else "○ "}{html.escape(name)}</span>'
+        for name, ok in contact_items
+    )
+    s_badges = "".join(
+        f'<span class="badge {"b-ok" if ok else "b-miss"}">{"✓ " if ok else "○ "}{html.escape(name)}</span>'
+        for name, ok in section_items
+    )
+    st.markdown(
+        f"""
+<div class="signal-group">
+<div class="signal-head">Contact &amp; Profile Links</div>
+<div class="badges">{c_badges}</div>
+<div class="signal-head" style="margin-top:0.85rem;">Detected Sections</div>
+<div class="badges">{s_badges}</div>
 </div>
 """,
         unsafe_allow_html=True,
@@ -804,13 +896,25 @@ def render_ats_checks(checks: list[dict[str, Any]]) -> None:
         delay = min(idx * 0.06, 0.36)
         status_cls = "ats-pass" if item["passed"] else "ats-warn"
         status_lbl = "PASS" if item["passed"] else "IMPROVE"
+        pct = (item["earned"] / item["max"] * 100.0) if item["max"] else 0.0
+        bar_color = "linear-gradient(90deg,#10b981,#22d3ee)" if item["passed"] else "linear-gradient(90deg,#f59e0b,#fb7185)"
         blocks.append(
             f"""<div class="ats-row" style="animation-delay:{delay:.2f}s;">
 <div class="ats-top">
 <span class="ats-title">{html.escape(item['category'])}</span>
 <span class="ats-score {status_cls}">{status_lbl} &middot; {item['earned']}/{item['max']}</span>
 </div>
+<div class="bar-bg" style="height:6px;">
+<div class="bar-fg" style="width:{max(min(pct, 100.0), 0.0):.1f}%; background:{bar_color};"></div>
+</div>
 <p class="ats-tip">{html.escape(item['tip'])}</p>
 </div>"""
         )
     st.markdown("\n".join(blocks), unsafe_allow_html=True)
+
+
+def render_footer() -> None:
+    st.markdown(
+        '<div class="rf-footer">ResumeFit AI &middot; Resumes are analyzed in memory and never stored &middot; Powered by Streamlit &amp; Google Gemini</div>',
+        unsafe_allow_html=True,
+    )

@@ -15,6 +15,7 @@ from src.ats_scorer import compute_ats_score
 from src.document_reader import extract_resume_signals, extract_resume_text, normalize_whitespace
 from src.gemini_client import ask_resume_coach, build_study_roadmap
 from src.pdf_export import build_pdf_report
+from src.sample_resumes import SAMPLE_RESUMES
 from src.skill_engine import (
     extract_skills_from_text,
     flatten_skills,
@@ -27,11 +28,15 @@ from src.styles import (
     render_ats_checks,
     render_badges,
     render_brand,
+    render_footer,
     render_hero,
     render_kpis,
     render_ring_gauge,
     render_role_list,
+    render_sample_banner,
+    render_signal_matrix,
     render_skill_groups,
+    render_spotlight,
     render_welcome_cards,
 )
 
@@ -66,28 +71,65 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
+    if uploaded:
+        st.session_state["active_sample"] = None
+
+    st.markdown("#### Or Try a Sample")
+    sample_names = list(SAMPLE_RESUMES.keys())
+    for s_name in sample_names:
+        short_label = s_name.replace(" (Sample)", "")
+        if st.button(f"Try {short_label}", use_container_width=True, key=f"sb_{s_name}"):
+            st.session_state["active_sample"] = s_name
+            st.session_state.pop("rf_chat", None)
+            st.session_state.pop("rf_roadmap", None)
+            st.rerun()
+
     st.divider()
     st.markdown("#### Target Job Description")
     custom_jd = st.text_area(
         "Optional: paste a job post to score directly",
-        height=135,
+        height=125,
         placeholder="Paste requirements or tech stack from a job listing...",
     )
 
+    if st.session_state.get("active_sample") and not uploaded:
+        if st.button("Exit Sample Mode", use_container_width=True):
+            st.session_state["active_sample"] = None
+            st.session_state.pop("rf_chat", None)
+            st.session_state.pop("rf_roadmap", None)
+            st.rerun()
+
     st.divider()
     st.caption(
-        "Privacy note: Resumes are parsed in memory for your current session only and are never saved to a database."
+        "Privacy: Resumes are parsed strictly in memory for your current session and are never stored."
     )
 
-render_hero()
+# Resolve active resume source
+active_sample = st.session_state.get("active_sample")
+has_resume = bool(uploaded or active_sample)
 
-if not uploaded:
+render_hero(show_preview=not has_resume)
+
+if not has_resume:
     render_welcome_cards()
+    st.markdown("#### Preview instantly with a built-in sample")
+    demo_cols = st.columns(len(SAMPLE_RESUMES))
+    for col, s_name in zip(demo_cols, SAMPLE_RESUMES.keys()):
+        with col:
+            if st.button(f"Load {s_name}", use_container_width=True, key=f"hero_{s_name}"):
+                st.session_state["active_sample"] = s_name
+                st.session_state.pop("rf_chat", None)
+                st.session_state.pop("rf_roadmap", None)
+                st.rerun()
+    render_footer()
     st.stop()
+
+if active_sample and not uploaded:
+    render_sample_banner(active_sample)
 
 with st.spinner("Analyzing resume structure, skills, and role fit..."):
     try:
-        raw_text = extract_resume_text(uploaded)
+        raw_text = extract_resume_text(uploaded) if uploaded else SAMPLE_RESUMES[active_sample]
         clean_text = normalize_whitespace(raw_text)
         catalog = load_skills_catalog()
         careers = load_careers()
@@ -103,10 +145,12 @@ with st.spinner("Analyzing resume structure, skills, and role fit..."):
 
 if not all_skills:
     st.warning("No technical skills were detected in this document. Try uploading a text-based PDF, DOCX, or TXT resume.")
+    render_footer()
     st.stop()
 
 top_roles = ranked_roles[:5]
 best_role = top_roles[0]
+runner_up = top_roles[1] if len(top_roles) > 1 else None
 
 render_kpis(
     skill_count=len(all_skills),
@@ -114,6 +158,8 @@ render_kpis(
     match_score=best_role["match_score"],
     ats_score=ats_result["total_score"],
 )
+
+render_spotlight(best_role, runner_up)
 
 role_map = {r["role"]: r for r in top_roles}
 selected_role_name = st.selectbox(
@@ -160,7 +206,7 @@ with tab_roles:
             yaxis={"categoryorder": "total ascending", "tickfont": {"color": "#cbd5e1"}},
             xaxis={"gridcolor": "rgba(148,163,184,0.12)", "tickfont": {"color": "#94a3b8"}, "title": "Weighted Match (%)"},
             coloraxis_showscale=False,
-            margin=dict(l=0, r=28, t=10, b=10),
+            margin=dict(l=0, r=30, t=10, b=10),
             height=290,
             plot_bgcolor="rgba(0,0,0,0)",
             paper_bgcolor="rgba(0,0,0,0)",
@@ -183,7 +229,7 @@ with tab_roles:
             )
             radar_fig.update_layout(
                 polar=dict(
-                    bgcolor="rgba(15, 23, 42, 0.48)",
+                    bgcolor="rgba(13, 20, 36, 0.55)",
                     radialaxis=dict(visible=True, range=[0, 100], gridcolor="rgba(148,163,184,0.15)", tickfont=dict(color="#94a3b8", size=10)),
                     angularaxis=dict(gridcolor="rgba(148,163,184,0.15)", tickfont=dict(color="#cbd5e1", size=11)),
                 ),
@@ -199,7 +245,7 @@ with tab_roles:
     render_skill_groups(categorized_skills)
 
 with tab_ats:
-    g_col, c_col = st.columns([0.85, 1.45], gap="large")
+    g_col, c_col = st.columns([0.9, 1.4], gap="large")
     with g_col:
         render_ring_gauge(
             value=ats_result["total_score"],
@@ -209,6 +255,7 @@ with tab_ats:
             c1="#10b981",
             c2="#22d3ee",
         )
+        render_signal_matrix(signals)
         st.caption(
             f"Word count: **{signals['word_count']}** · Metrics found: **{signals['quantified_metrics_count']}** · Action verbs: **{len(signals['action_verbs_found'])}**"
         )
@@ -240,7 +287,7 @@ with tab_gaps:
                 go.Pie(
                     labels=["Required Matched", "Required Missing", "Preferred Matched", "Preferred Missing"],
                     values=counts if sum(counts) else [1, 0, 0, 0],
-                    hole=0.6,
+                    hole=0.62,
                     marker=dict(colors=["#10b981", "#fb7185", "#22d3ee", "#f59e0b"]),
                     textinfo="percent",
                     textfont=dict(color="#f8fafc", size=11),
@@ -268,6 +315,11 @@ with tab_gaps:
         st.markdown("#### Preferred Skills Missing (Bonus)")
         render_badges(focus_role["preferred_missing"], kind="pref", empty_text="You cover all preferred skills!")
 
+    all_missing = focus_role["required_missing"] + focus_role["preferred_missing"]
+    if all_missing:
+        st.markdown("##### Quick-copy missing keywords")
+        st.code(", ".join(all_missing), language="text")
+
 with tab_plan:
     st.markdown(
         f"""
@@ -283,33 +335,43 @@ Gemini 4-Week Study Plan
         unsafe_allow_html=True,
     )
 
-    if st.button("Generate 4-Week Roadmap"):
-        with st.spinner("Building your tailored roadmap with Gemini..."):
-            plan_md = build_study_roadmap(
-                role_name=focus_role["role"],
-                required_missing=focus_role["required_missing"],
-                preferred_missing=focus_role["preferred_missing"],
-                api_key=resolve_gemini_key(),
-            )
-            st.session_state["rf_roadmap"] = plan_md
-            st.toast("4-week roadmap ready!", icon="✨")
+    btn_col1, btn_col2 = st.columns([1, 1])
+    with btn_col1:
+        if st.button("Generate 4-Week Roadmap", use_container_width=True):
+            with st.spinner("Building your tailored roadmap with Gemini..."):
+                plan_md = build_study_roadmap(
+                    role_name=focus_role["role"],
+                    required_missing=focus_role["required_missing"],
+                    preferred_missing=focus_role["preferred_missing"],
+                    api_key=resolve_gemini_key(),
+                )
+                st.session_state["rf_roadmap"] = plan_md
+                st.toast("4-week roadmap ready!", icon="✨")
 
     active_roadmap = st.session_state.get("rf_roadmap", "")
+    with btn_col2:
+        pdf_bytes = build_pdf_report(focus_role, ats_result, active_roadmap)
+        st.download_button(
+            label="Download PDF Analysis Report",
+            data=pdf_bytes,
+            file_name=f"resumefit_{focus_role['role'].lower().replace(' ', '_').replace('/', '_')}.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+        )
+
     if active_roadmap:
         with st.container(border=True):
             st.markdown(active_roadmap)
 
-    pdf_bytes = build_pdf_report(focus_role, ats_result, active_roadmap)
-    st.download_button(
-        label="Download PDF Analysis Report",
-        data=pdf_bytes,
-        file_name=f"resumefit_{focus_role['role'].lower().replace(' ', '_').replace('/', '_')}.pdf",
-        mime="application/pdf",
-    )
-
 with tab_coach:
-    st.markdown("#### AI Resume Coach")
-    st.caption("Ask for bullet rewrites, ATS fixes, missing-skill priorities, or interview prep based on your resume.")
+    h_col, clr_col = st.columns([4, 1])
+    with h_col:
+        st.markdown("#### AI Resume Coach")
+        st.caption("Ask for bullet rewrites, ATS fixes, missing-skill priorities, or interview prep based on your resume.")
+    with clr_col:
+        if st.button("Clear chat", use_container_width=True):
+            st.session_state.pop("rf_chat", None)
+            st.rerun()
 
     chip_cols = st.columns(4)
     starters = [
@@ -356,3 +418,5 @@ with tab_coach:
             )
         st.session_state["rf_chat"].append({"role": "assistant", "content": answer})
         st.rerun()
+
+render_footer()
