@@ -1,0 +1,68 @@
+[
+  {
+    "role": "Full-Stack Developer",
+    "summary": "Builds end-to-end web applications across frontend interfaces, backend APIs, and persistent databases.",
+    "required": ["JavaScript", "React", "Node.js", "HTML", "CSS", "REST API", "Git"],
+    "preferred": ["TypeScript", "Next.js", "PostgreSQL", "MongoDB", "Docker", "Tailwind CSS", "Unit Testing"]
+  },
+  {
+    "role": "Frontend Engineer",
+    "summary": "Crafts fast, accessible, and responsive user interfaces using modern component frameworks.",
+    "required": ["JavaScript", "TypeScript", "React", "HTML", "CSS", "Git"],
+    "preferred": ["Next.js", "Tailwind CSS", "Redux", "Vite", "Figma", "REST API", "Unit Testing"]
+  },
+  {
+    "role": "Backend Engineer",
+    "summary": "Designs reliable server-side services, APIs, authentication layers, and scalable data stores.",
+    "required": ["Python", "SQL", "REST API", "PostgreSQL", "Docker", "Git"],
+    "preferred": ["FastAPI", "Django", "Node.js", "Redis", "Microservices", "OAuth / JWT", "AWS", "CI/CD"]
+  },
+  {
+    "role": "Data Scientist",
+    "summary": "Turns raw datasets into predictive models, statistical insights, and actionable business recommendations.",
+    "required": ["Python", "SQL", "Pandas", "NumPy", "Scikit-Learn", "Statistics", "Data Visualization"],
+    "preferred": ["XGBoost", "PyTorch", "TensorFlow", "Apache Spark", "BigQuery", "Git"]
+  },
+  {
+    "role": "AI / ML Engineer",
+    "summary": "Trains, evaluates, and deploys machine learning and LLM-powered systems in production.",
+    "required": ["Python", "PyTorch", "Scikit-Learn", "NumPy", "Pandas", "Docker", "Git"],
+    "preferred": ["TensorFlow", "NLP", "Transformers", "LLMs", "LangChain", "FastAPI", "AWS", "Kubernetes"]
+  },
+  {
+    "role": "Data Analyst",
+    "summary": "Cleans, queries, and visualizes business metrics to guide data-driven decision making.",
+    "required": ["SQL", "Python", "Pandas", "Data Visualization", "Statistics"],
+    "preferred": ["BigQuery", "PostgreSQL", "MySQL", "NumPy", "Git"]
+  },
+  {
+    "role": "DevOps / Cloud Engineer",
+    "summary": "Automates build pipelines, infrastructure provisioning, container orchestration, and observability.",
+    "required": ["Linux", "Docker", "Kubernetes", "CI/CD", "Git", "Bash"],
+    "preferred": ["AWS", "GCP", "Azure", "Terraform", "Monitoring", "Nginx", "Python"]
+  },
+  {
+    "role": "Cybersecurity Analyst",
+    "summary": "Monitors infrastructure, evaluates vulnerabilities, and protects applications and networks from threats.",
+    "required": ["Linux", "Network Security", "SIEM", "OWASP", "Python"],
+    "preferred": ["Penetration Testing", "Bash", "Docker", "AWS", "Monitoring", "OAuth / JWT"]
+  },
+  {
+    "role": "QA Automation Engineer",
+    "summary": "Builds automated test suites and CI quality gates to prevent regressions across releases.",
+    "required": ["Python", "Unit Testing", "Selenium", "Git", "REST API"],
+    "preferred": ["JavaScript", "TypeScript", "CI/CD", "Docker", "SQL", "Linux"]
+  },
+  {
+    "role": "Mobile App Developer",
+    "summary": "Develops responsive iOS and Android apps integrated with cloud APIs and local storage.",
+    "required": ["Git", "REST API", "JavaScript", "OAuth / JWT"],
+    "preferred": ["React", "TypeScript", "Kotlin", "Swift", "Firebase", "Unit Testing", "Figma"]
+  },
+  {
+    "role": "Software Engineer (Generalist)",
+    "summary": "Solves broad engineering problems across algorithms, backend logic, databases, and collaborative delivery.",
+    "required": ["Python", "Git", "SQL", "REST API", "Unit Testing"],
+    "preferred": ["Java", "C++", "JavaScript", "Docker", "Linux", "PostgreSQL", "CI/CD"]
+  }
+]
