@@ -31,6 +31,27 @@ def _alias_pattern(alias: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![a-z0-9]){escaped}(?![a-z0-9])", re.IGNORECASE)
 
 
+_URL_OR_EMAIL_RE = re.compile(
+    r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.-]+|(?:linkedin|github|gitlab)\.com/\S+",
+    re.IGNORECASE,
+)
+
+# Case-sensitive rules for short tokens that would otherwise create heavy false positives.
+_CONTEXT_PATTERNS: dict[str, re.Pattern[str]] = {
+    "C": re.compile(
+        r"(?:(?<![A-Za-z0-9.])C(?=\s*(?:[,/|;&)]|$))|(?<=[,/|(&]\s)C(?![A-Za-z0-9+.#]))"
+    ),
+    "Go": re.compile(
+        r"(?<![A-Za-z0-9.])Go(?![A-Za-z0-9-])(?!\s+(?:to|for|with|beyond|above|into|live|through|ahead|back|down|up|over|out|away|on|in|at|from|and\s+beyond)\b)"
+    ),
+}
+
+
+def strip_urls_and_emails(text: str) -> str:
+    """Remove URLs and emails so usernames/domains don't pollute skill extraction."""
+    return _URL_OR_EMAIL_RE.sub(" ", text)
+
+
 def extract_skills_from_text(
     text: str,
     catalog: dict[str, dict[str, list[str]]],
@@ -40,14 +61,21 @@ def extract_skills_from_text(
     if not text or not text.strip():
         return found_by_category
 
-    lower_text = text.lower()
+    sanitized_text = strip_urls_and_emails(text)
+    lower_text = sanitized_text.lower()
     for category, skills in catalog.items():
         matched: list[str] = []
         for canonical_name, aliases in skills.items():
+            found = False
             for alias in aliases:
                 if _alias_pattern(alias).search(lower_text):
-                    matched.append(canonical_name)
+                    found = True
                     break
+            if not found and canonical_name in _CONTEXT_PATTERNS:
+                if _CONTEXT_PATTERNS[canonical_name].search(sanitized_text):
+                    found = True
+            if found:
+                matched.append(canonical_name)
         if matched:
             found_by_category[category] = sorted(matched)
     return found_by_category

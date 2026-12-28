@@ -46,7 +46,7 @@ Languages: Python, SQL, Bash
 Data & AI: PyTorch, Scikit-Learn, Pandas, NumPy, NLP, Transformers, LLMs, LangChain, Plotly, Statistics
 Backend & APIs: FastAPI, REST API
 Databases: PostgreSQL, BigQuery
-Cloud & DevOps: Docker, Git, AWS, Linux
+Cloud & DevOps: Docker, Kubernetes, Git, AWS, Linux
 
 EXPERIENCE
 Machine Learning Engineer | NovaMind AI | 2023 - Present

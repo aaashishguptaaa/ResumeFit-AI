@@ -43,6 +43,27 @@ from src.styles import (
 load_dotenv()
 
 
+@st.cache_data(show_spinner=False)
+def get_skills_catalog() -> dict[str, dict[str, list[str]]]:
+    return load_skills_catalog()
+
+
+@st.cache_data(show_spinner=False)
+def get_careers_data() -> list[dict]:
+    return load_careers()
+
+
+@st.cache_data(show_spinner=False)
+def get_pdf_bytes(role_result: dict, ats_result: dict, roadmap_text: str) -> bytes:
+    return build_pdf_report(role_result, ats_result, roadmap_text)
+
+
+def _reset_session_outputs() -> None:
+    st.session_state.pop("rf_chat", None)
+    st.session_state.pop("rf_roadmaps", None)
+    st.session_state.pop("focus_role_select", None)
+
+
 def resolve_gemini_key() -> str:
     env_val = os.getenv("GEMINI_API_KEY", "").strip()
     if env_val:
@@ -80,8 +101,7 @@ with st.sidebar:
         short_label = s_name.replace(" (Sample)", "")
         if st.button(f"Try {short_label}", use_container_width=True, key=f"sb_{s_name}"):
             st.session_state["active_sample"] = s_name
-            st.session_state.pop("rf_chat", None)
-            st.session_state.pop("rf_roadmap", None)
+            _reset_session_outputs()
             st.rerun()
 
     st.divider()
@@ -95,8 +115,7 @@ with st.sidebar:
     if st.session_state.get("active_sample") and not uploaded:
         if st.button("Exit Sample Mode", use_container_width=True):
             st.session_state["active_sample"] = None
-            st.session_state.pop("rf_chat", None)
-            st.session_state.pop("rf_roadmap", None)
+            _reset_session_outputs()
             st.rerun()
 
     st.divider()
@@ -118,11 +137,15 @@ if not has_resume:
         with col:
             if st.button(f"Load {s_name}", use_container_width=True, key=f"hero_{s_name}"):
                 st.session_state["active_sample"] = s_name
-                st.session_state.pop("rf_chat", None)
-                st.session_state.pop("rf_roadmap", None)
+                _reset_session_outputs()
                 st.rerun()
     render_footer()
     st.stop()
+
+source_id = f"upload:{uploaded.name}:{uploaded.size}" if uploaded else f"sample:{active_sample}"
+if st.session_state.get("rf_source_id") != source_id:
+    _reset_session_outputs()
+    st.session_state["rf_source_id"] = source_id
 
 if active_sample and not uploaded:
     render_sample_banner(active_sample)
@@ -131,10 +154,18 @@ with st.spinner("Analyzing resume structure, skills, and role fit..."):
     try:
         raw_text = extract_resume_text(uploaded) if uploaded else SAMPLE_RESUMES[active_sample]
         clean_text = normalize_whitespace(raw_text)
-        catalog = load_skills_catalog()
-        careers = load_careers()
+        catalog = get_skills_catalog()
+        careers = get_careers_data()
     except Exception as exc:
         st.error(f"Could not read your resume: {exc}")
+        st.stop()
+
+    if not clean_text:
+        st.warning(
+            "No readable text was found in this document. If this is a scanned or image-based PDF, "
+            "please export it as a text-based PDF, DOCX, or TXT file."
+        )
+        render_footer()
         st.stop()
 
     categorized_skills = extract_skills_from_text(clean_text, catalog)
@@ -161,7 +192,7 @@ render_kpis(
 
 render_spotlight(best_role, runner_up)
 
-role_map = {r["role"]: r for r in top_roles}
+role_map = {r["role"]: r for r in ranked_roles}
 selected_role_name = st.selectbox(
     "Focus role for deep dive, roadmap, and coaching:",
     options=list(role_map.keys()),
@@ -254,6 +285,7 @@ with tab_ats:
             grad_id="atsRing",
             c1="#10b981",
             c2="#22d3ee",
+            suffix="/100",
         )
         render_signal_matrix(signals)
         st.caption(
@@ -335,6 +367,7 @@ Gemini 4-Week Study Plan
         unsafe_allow_html=True,
     )
 
+    roadmaps_by_role = st.session_state.setdefault("rf_roadmaps", {})
     btn_col1, btn_col2 = st.columns([1, 1])
     with btn_col1:
         if st.button("Generate 4-Week Roadmap", use_container_width=True):
@@ -345,12 +378,12 @@ Gemini 4-Week Study Plan
                     preferred_missing=focus_role["preferred_missing"],
                     api_key=resolve_gemini_key(),
                 )
-                st.session_state["rf_roadmap"] = plan_md
+                roadmaps_by_role[focus_role["role"]] = plan_md
                 st.toast("4-week roadmap ready!", icon="✨")
 
-    active_roadmap = st.session_state.get("rf_roadmap", "")
+    active_roadmap = roadmaps_by_role.get(focus_role["role"], "")
     with btn_col2:
-        pdf_bytes = build_pdf_report(focus_role, ats_result, active_roadmap)
+        pdf_bytes = get_pdf_bytes(focus_role, ats_result, active_roadmap)
         st.download_button(
             label="Download PDF Analysis Report",
             data=pdf_bytes,
@@ -413,7 +446,7 @@ with tab_coach:
                 resume_text=clean_text,
                 role_result=focus_role,
                 ats_result=ats_result,
-                roadmap_text=st.session_state.get("rf_roadmap", ""),
+                roadmap_text=st.session_state.get("rf_roadmaps", {}).get(focus_role["role"], ""),
                 api_key=resolve_gemini_key(),
             )
         st.session_state["rf_chat"].append({"role": "assistant", "content": answer})
