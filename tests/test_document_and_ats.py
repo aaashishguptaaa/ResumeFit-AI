@@ -50,3 +50,25 @@ def test_ats_score_range_and_rubric_totals() -> None:
     assert 0 <= result["total_score"] <= 100
     assert sum(check["max"] for check in result["checks"]) == 100
     assert result["total_score"] >= 80
+
+
+def test_non_tech_resume_gets_fair_ats_score_without_github() -> None:
+    signals = extract_resume_signals(SAMPLE_RESUMES["Digital Marketing Specialist (Sample)"])
+    assert signals["github_found"] is False
+    assert signals["portfolio_found"] is True
+    assert signals["quantified_metrics_count"] >= 4
+    result = compute_ats_score(signals, total_skills=14)
+    contact_check = next(c for c in result["checks"] if c["category"] == "Contact & Links")
+    assert contact_check["earned"] == 20
+    assert result["total_score"] >= 85
+
+
+def test_universal_currencies_and_portfolio_links() -> None:
+    text = (
+        "Managed ₹12L budget, €50k ad spend, and £30k revenue across 200+ leads. "
+        "Portfolio: behance.net/priyadesign"
+    )
+    signals = extract_resume_signals(text)
+    assert signals["portfolio_found"] is True
+    assert signals["quantified_metrics_count"] >= 4
+    assert "managed" in signals["action_verbs_found"]

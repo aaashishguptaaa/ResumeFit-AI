@@ -5,4 +5,5 @@ pypdf
 python-docx
 fpdf
 google-genai
+pydantic
 python-dotenv

@@ -90,25 +90,50 @@ def extract_resume_signals(text: str) -> dict[str, Any]:
     phone_found = bool(re.search(r"(\+?\d[\d\s\-().]{8,}\d)", text))
     linkedin_found = bool(re.search(r"linkedin\.com/(?:in|pub|company)/[\w-]+|linkedin\.com/[\w-]+", text, re.IGNORECASE))
     github_found = bool(re.search(r"github\.com/[\w-]+", text, re.IGNORECASE))
+    portfolio_found = github_found or bool(
+        re.search(
+            r"(?:gitlab\.com|behance\.net|dribbble\.com|kaggle\.com|medium\.com|figma\.com|notion\.site|linktr\.ee)/[\w.-]+|"
+            r"\bhttps?://(?!(?:www\.)?linkedin\.com)[\w.-]+\.[a-z]{2,}(?:/\S*)?",
+            text,
+            re.IGNORECASE,
+        )
+    )
 
     section_patterns = {
-        "Summary / Profile": r"\b(summary|objective|profile|about me)\b",
-        "Experience": r"\b(experience|work history|employment|internship)\b",
-        "Education": r"\b(education|university|bachelor|master|degree|b\.?tech|b\.?sc|m\.?sc)\b",
-        "Projects": r"\b(projects|portfolio|open source)\b",
-        "Skills": r"\b(skills|technologies|tech stack|competencies)\b",
+        "Summary / Profile": r"\b(summary|objective|profile|about me|executive summary|professional summary)\b",
+        "Experience": r"\b(experience|work history|employment|internship|clinical experience|teaching experience|career history)\b",
+        "Education": r"\b(education|university|college|bachelor|master|degree|mba|b\.?tech|b\.?sc|m\.?sc|b\.?com|b\.?a|bba|mbbs|ph\.?d)\b",
+        "Projects / Highlights": r"\b(projects|portfolio|open source|publications|research|case studies|achievements|awards|honors|certifications)\b",
+        "Skills": r"\b(skills|technologies|tech stack|competencies|core competencies|expertise|tools)\b",
     }
     sections_present = {
         name: bool(re.search(pattern, text, re.IGNORECASE))
         for name, pattern in section_patterns.items()
     }
 
-    quantified_hits = re.findall(r"\b\d+(?:\.\d+)?%|\b\d+\+?\s*(?:users|clients|requests|ms|x|k|m|million|hours|days|projects|models|pipelines)\b|\$\d+", text, re.IGNORECASE)
+    quantified_hits = re.findall(
+        r"\b\d+(?:\.\d+)?%|"
+        r"\b\d[\d,]*\+?\s*(?:users|clients|customers|requests|ms|x|k|m|million|billion|hours|days|weeks|months|projects|models|pipelines|leads|deals|hires|candidates|students|patients|employees|campaigns|tickets|cases|orders|followers|impressions|percent)\b|"
+        r"(?:\$|₹|€|£)\s*\d[\d,.]*[kmb]?|"
+        r"\b(?:rs\.?|inr|usd)\s*\d[\d,.]*[kmb]?",
+        text,
+        re.IGNORECASE,
+    )
 
     action_verbs = [
+        # Tech & engineering
         "built", "developed", "designed", "implemented", "led", "created",
         "optimized", "automated", "deployed", "reduced", "increased", "improved",
         "architected", "engineered", "launched", "migrated", "maintained", "analyzed",
+        # Business, finance, ops & leadership
+        "managed", "coordinated", "negotiated", "streamlined", "delivered", "executed",
+        "spearheaded", "directed", "supervised", "oversaw", "budgeted", "audited",
+        "forecasted", "resolved", "established", "scaled", "collaborated", "partnered",
+        # Marketing, sales, HR, education, healthcare & creative
+        "grew", "generated", "closed", "converted", "recruited", "hired", "onboarded",
+        "trained", "mentored", "coached", "taught", "presented", "authored", "published",
+        "edited", "produced", "diagnosed", "treated", "supported", "facilitated",
+        "organized", "planned", "achieved", "drove", "exceeded",
     ]
     lower_text = text.lower()
     verbs_found = [verb for verb in action_verbs if re.search(rf"\b{verb}\b", lower_text)]
@@ -120,6 +145,7 @@ def extract_resume_signals(text: str) -> dict[str, Any]:
         "phone_found": phone_found,
         "linkedin_found": linkedin_found,
         "github_found": github_found,
+        "portfolio_found": portfolio_found,
         "sections_present": sections_present,
         "quantified_metrics_count": len(quantified_hits),
         "action_verbs_found": verbs_found,

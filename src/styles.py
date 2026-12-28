@@ -632,7 +632,7 @@ def render_hero(show_preview: bool = False) -> None:
 <div>
 <div class="hero-pill"><span class="pulse-dot"></span>Live AI Career Studio</div>
 <h1 class="hero-heading">ResumeFit AI</h1>
-<p class="hero-desc">Score your resume for ATS readiness, match against weighted industry role profiles, uncover required vs preferred skill gaps, and build a 4-week study roadmap with Gemini AI.</p>
+<p class="hero-desc">Analyze any resume across every profession—tech, business, finance, marketing, design, HR, core engineering, healthcare &amp; more. Get a fair 100-point ATS audit, role fit scores, AI-powered universal insights, and a 4-week roadmap.</p>
 </div>
 <div class="preview-stack">
 <div class="preview-card">
@@ -673,18 +673,18 @@ def render_welcome_cards() -> None:
 <div class="grid-3">
 <div class="glass-tile d1">
 <div class="tile-icon">&#127919;</div>
-<h3 class="tile-title">Weighted Role Matching</h3>
-<p class="tile-text">Alias-aware skill engine scores required skills (75%) and preferred skills (25%) across 11 tech tracks plus custom job descriptions.</p>
+<h3 class="tile-title">Every Industry, 24+ Tracks</h3>
+<p class="tile-text">Alias-aware skill engine covers tech, product, design, finance, marketing, sales, HR, ops, engineering, healthcare &amp; education—plus any custom JD.</p>
 </div>
 <div class="glass-tile d2">
 <div class="tile-icon">&#9989;</div>
-<h3 class="tile-title">100-Point ATS Checker</h3>
-<p class="tile-text">Audits contact details, core headings, measurable impact metrics, action verbs, skill coverage, and length with concrete tips.</p>
+<h3 class="tile-title">Fair 100-Point ATS Checker</h3>
+<p class="tile-text">Audits contact details, portfolio/GitHub links, core headings, universal metrics, action verbs, skills, and length for any career field.</p>
 </div>
 <div class="glass-tile d3">
 <div class="tile-icon">&#129302;</div>
-<h3 class="tile-title">Gemini Roadmap &amp; Coach</h3>
-<p class="tile-text">Generates a focused 4-week study plan, styled PDF export, and multi-turn resume coaching grounded in your text.</p>
+<h3 class="tile-title">Universal Gemini AI Analyzer</h3>
+<p class="tile-text">Structured AI analysis detects any profession, compares against pasted JDs, builds a 4-week roadmap, PDF report, and coaches you.</p>
 </div>
 </div>
 
@@ -848,7 +848,7 @@ def render_signal_matrix(signals: dict[str, Any]) -> None:
         ("Email", signals.get("email_found", False)),
         ("Phone", signals.get("phone_found", False)),
         ("LinkedIn", signals.get("linkedin_found", False)),
-        ("GitHub", signals.get("github_found", False)),
+        ("Portfolio / GitHub", signals.get("portfolio_found", False) or signals.get("github_found", False)),
     ]
     section_items = list(signals.get("sections_present", {}).items())
 

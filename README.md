@@ -8,6 +8,9 @@
   <a href="https://resumefit-ai-j9cugrzcekiltbhfkebp4d.streamlit.app/">
     <img src="https://img.shields.io/badge/Live%20Demo-Streamlit%20App-6366f1?style=for-the-badge&logo=streamlit&logoColor=white" alt="Live Demo" />
   </a>
+  <a href="https://github.com/aaashishguptaaa/ResumeFit-AI/actions/workflows/ci.yml">
+    <img src="https://github.com/aaashishguptaaa/ResumeFit-AI/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+  </a>
   <img src="https://img.shields.io/badge/Python-3.11-22d3ee?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11" />
   <img src="https://img.shields.io/badge/Powered%20by-Google%20Gemini-a855f7?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
 </p>
@@ -18,7 +21,7 @@
 
 ## Overview
 
-**ResumeFit AI** helps job seekers evaluate technical resumes in seconds. Upload a `PDF`, `DOCX`, or `TXT` resume (and optionally paste a target job description) to get weighted role matches, an actionable ATS audit, skill gap visuals, a tailored 4-week study roadmap, a downloadable PDF report, and a context-aware AI resume coach.
+**ResumeFit AI** evaluates resumes from **any profession**—tech, product, design, finance, marketing, sales, HR, operations, core engineering, healthcare, education, and more. Upload a `PDF`, `DOCX`, or `TXT` resume (and optionally paste any target job description) to get weighted role matches, a fair 100-point ATS audit, structured Gemini AI analysis, skill gap visuals, a tailored 4-week study roadmap, a downloadable PDF report, and a context-aware AI resume coach.
 
 All resume parsing runs **in memory** for the active session and is never stored in a database.
 
@@ -28,13 +31,14 @@ All resume parsing runs **in memory** for the active session and is never stored
 
 | Module | What It Does |
 | :--- | :--- |
-| **Multi-Format Parser** | Extracts text from `PDF`, `DOCX` (including tables), and `TXT` files with whitespace normalization. |
-| **Alias-Aware Skill Engine** | Matches **80 canonical skills across 7 categories**, resolving common synonyms (e.g., `k8s` → `Kubernetes`, `js` → `JavaScript`, `postgres` → `PostgreSQL`). |
-| **Weighted Role Matching** | Ranks **11 tech career tracks** (plus any pasted custom JD) using **75% required / 25% preferred** scoring. |
-| **100-Point ATS Checker** | Audits contact links, core sections, measurable metrics, action verbs, skill coverage, and document length with pass/improve feedback. |
-| **Interactive Visuals** | Midnight glassmorphic UI with animated SVG score gauges, progress bars, Plotly comparison bars, radar chart, and skill donut chart. |
-| **4-Week Gemini Roadmap** | Generates a concrete weekly study plan with hands-on tasks and sample resume bullets for missing skills. |
-| **PDF Report Export** | Builds a formatted PDF summarizing role fit, required/preferred gaps, ATS checklist, and generated roadmap. |
+| **Multi-Format Parser** | Extracts text and embedded profile hyperlinks from `PDF`, `DOCX` (including tables), and `TXT` files with whitespace normalization. |
+| **Alias-Aware Skill Engine** | Matches **156 canonical skills across 13 categories** (tech + non-tech), resolving synonyms (`k8s` → `Kubernetes`, `ga4` → `Google Analytics`) and preventing false positives (`C`, `Go`, URLs). |
+| **Weighted Role Matching** | Ranks **24 career tracks** across tech, business, finance, marketing, design, HR, ops, engineering, healthcare & education (plus any pasted custom JD) using **75% required / 25% preferred** scoring. |
+| **Universal AI Analyzer** | Uses **Gemini + Pydantic structured JSON** to analyze resumes from *any* profession and score exact must-have vs nice-to-have fit against any pasted job description. |
+| **Fair 100-Point ATS Checker** | Audits contact & portfolio/GitHub links, core/equivalent headings, universal impact metrics (`$`, `₹`, `€`, `£`, `%`, leads, revenue, patients), action verbs, skills, and length. |
+| **Interactive Visuals** | Midnight glassmorphic UI with animated SVG gauges, progress bars, Plotly comparison bars, radar chart, and skill donut chart. |
+| **4-Week Gemini Roadmap** | Generates a concrete weekly study plan with hands-on tasks and sample resume bullets for missing skills, stored per role. |
+| **PDF Report Export** | Builds a cached, formatted PDF summarizing role fit, required/preferred gaps, ATS checklist, and generated roadmap. |
 | **AI Resume Coach** | Multi-turn coaching chat grounded in your resume, ATS results, and target role, complete with one-click starter prompts. |
 
 ---
@@ -50,12 +54,12 @@ Upload Resume (PDF / DOCX / TXT) + Optional Job Description
               ┌────────────┴────────────┐
               ▼                         ▼
     src/skill_engine.py        src/ats_scorer.py
- (80 Skills + 11 Role Fits)   (100-Point ATS Audit)
+(156 Skills + 24 Role Fits)   (100-Point ATS Audit)
               │                         │
               └────────────┬────────────┘
                            ▼
-             app.py (5-Tab Animated Dashboard)
-      Role Matches · ATS Checker · Skill Gaps · Roadmap · Coach
+             app.py (6-Tab Animated Dashboard)
+  Role Matches · Universal AI · ATS Checker · Skill Gaps · Roadmap · Coach
               │                         │
               ▼                         ▼
      src/gemini_client.py       src/pdf_export.py
@@ -68,11 +72,11 @@ Upload Resume (PDF / DOCX / TXT) + Optional Job Description
 
 | Category | Max Points | Evaluated Signals |
 | :--- | :---: | :--- |
-| **Contact & Links** | 20 | Email, phone number, LinkedIn, and GitHub visibility |
-| **Core Sections** | 25 | Summary/Profile, Experience, Education, Projects, and Skills headings |
-| **Measurable Impact** | 20 | Quantified metrics (`%`, user/request counts, latency, dollar figures) |
-| **Action Verbs** | 15 | Strong engineering verbs (`Built`, `Designed`, `Optimized`, `Deployed`, etc.) |
-| **Skill Coverage** | 10 | Distinct technical skills detected from the catalog |
+| **Contact & Links** | 20 | Email, phone number, LinkedIn, and Portfolio/GitHub/website link visibility |
+| **Core Sections** | 25 | Summary/Profile, Experience, Education, Projects/Highlights/Certifications, and Skills headings |
+| **Measurable Impact** | 20 | Universal quantified metrics (`%`, `$`, `₹`, `€`, `£`, leads, revenue, patients, users, etc.) |
+| **Action Verbs** | 15 | Strong action verbs across tech, business, finance, marketing, HR, healthcare & education |
+| **Skill Coverage** | 10 | Distinct role-relevant skills detected from the catalog |
 | **Document Length** | 10 | Optimal scannable word count range (280–950 words) |
 
 ---
@@ -168,5 +172,5 @@ GEMINI_API_KEY = "your_gemini_api_key_here"
 
 - **Frontend:** Streamlit, Custom CSS animations, Plotly
 - **Parsing & Scoring:** `pypdf`, `python-docx`, `pandas`, Python `re`
-- **AI Engine:** `google-genai` (Google Gemini)
-- **Reporting:** `fpdf`
+- **AI Engine:** `google-genai` (Google Gemini), `pydantic` (structured JSON schemas)
+- **Reporting & Testing:** `fpdf`, `pytest`, GitHub Actions CI
