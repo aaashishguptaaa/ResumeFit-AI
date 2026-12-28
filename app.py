@@ -19,6 +19,7 @@ from src.gemini_client import (
     ask_resume_coach,
     build_study_roadmap,
 )
+from src.job_finder import build_portal_links, fetch_live_jobs, score_live_jobs
 from src.pdf_export import build_pdf_report
 from src.sample_resumes import SAMPLE_RESUMES
 from src.skill_engine import (
@@ -63,11 +64,18 @@ def get_pdf_bytes(role_result: dict, ats_result: dict, roadmap_text: str) -> byt
     return build_pdf_report(role_result, ats_result, roadmap_text)
 
 
+@st.cache_data(show_spinner=False, ttl=600)
+def get_live_jobs_cached(query: str) -> tuple[list[dict], list[str]]:
+    return fetch_live_jobs(query)
+
+
 def _reset_session_outputs() -> None:
     st.session_state.pop("rf_chat", None)
     st.session_state.pop("rf_roadmaps", None)
     st.session_state.pop("rf_universal_ai", None)
     st.session_state.pop("rf_jd_ai", None)
+    st.session_state.pop("rf_live_jobs", None)
+    st.session_state.pop("rf_live_jobs_errors", None)
     st.session_state.pop("focus_role_select", None)
 
 
@@ -209,12 +217,13 @@ selected_role_name = st.selectbox(
 )
 focus_role = role_map[selected_role_name]
 
-tab_roles, tab_universal, tab_ats, tab_gaps, tab_plan, tab_coach = st.tabs(
+tab_roles, tab_universal, tab_ats, tab_gaps, tab_jobs, tab_plan, tab_coach = st.tabs(
     [
         "Role Matches",
         "Universal AI",
         "ATS Checker",
         "Skill Gaps",
+        "Live Jobs",
         "4-Week Roadmap",
         "AI Coach",
     ]
@@ -465,6 +474,117 @@ with tab_gaps:
     if all_missing:
         st.markdown("##### Quick-copy missing keywords")
         st.code(", ".join(all_missing), language="text")
+
+with tab_jobs:
+    st.markdown(
+        """
+<div class="plan-banner">
+<div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#67e8f9;">
+Safe Job Discovery &middot; Official Public APIs &amp; Pre-Filtered Portal Links
+</div>
+<div style="font-size:1.05rem; font-weight:700; color:#f8fafc; margin-top:4px;">
+Jump straight into matching roles on LinkedIn, Naukri, Indeed, Internshala &amp; Wellfound—or rank live open listings by your resume fit.
+</div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+    jf_c1, jf_c2, jf_c3 = st.columns([1.4, 1.0, 0.7])
+    with jf_c1:
+        job_query = st.text_input(
+            "Target role or keyword",
+            value=focus_role["role"],
+            placeholder="e.g. Software Engineer Intern, Data Analyst, Digital Marketing",
+            key="live_job_query",
+        )
+    with jf_c2:
+        job_location = st.text_input(
+            "City / Country (optional)",
+            value="",
+            placeholder="e.g. Bengaluru, India, Remote",
+            key="live_job_location",
+        )
+    with jf_c3:
+        st.markdown("<div style='height:1.75rem;'></div>", unsafe_allow_html=True)
+        remote_only = st.checkbox("Remote only", value=False, key="live_job_remote")
+
+    st.markdown("#### Instant Search on Major Job Portals")
+    portal_links = build_portal_links(
+        role_name=job_query or focus_role["role"],
+        location=job_location,
+        remote_only=remote_only,
+        top_skills=all_skills,
+    )
+    row1 = st.columns(3, gap="medium")
+    row2 = st.columns(3, gap="medium")
+    for col, link in zip(row1 + row2, portal_links):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**{link['portal']}** · `{link['tag']}`")
+                st.caption(link["desc"])
+                st.link_button(f"Open {link['portal']} ↗", link["url"], use_container_width=True)
+
+    st.divider()
+    st.markdown("#### Live Open Jobs (Ranked by Your Resume Match)")
+    st.caption(
+        "Fetches live public listings from **Remotive** & **Arbeitnow** (no login or scraping, cached for 10 min) "
+        "and scores every description against your extracted skills."
+    )
+    if st.button("Fetch & Rank Live Jobs", use_container_width=True, key="btn_fetch_live_jobs"):
+        with st.spinner("Fetching live listings and scoring against your resume..."):
+            raw_jobs, fetch_errors = get_live_jobs_cached(job_query or focus_role["role"])
+            ranked_jobs = score_live_jobs(
+                jobs=raw_jobs,
+                candidate_skills=all_skills,
+                target_role=job_query or focus_role["role"],
+                catalog=catalog,
+                location_filter=job_location,
+                remote_only=remote_only,
+            )
+            st.session_state["rf_live_jobs"] = ranked_jobs
+            st.session_state["rf_live_jobs_errors"] = fetch_errors
+            if ranked_jobs:
+                st.toast(f"Ranked {len(ranked_jobs)} live jobs!", icon="🎯")
+
+    for err_msg in st.session_state.get("rf_live_jobs_errors", []):
+        st.warning(err_msg)
+
+    live_jobs = st.session_state.get("rf_live_jobs")
+    if live_jobs is not None:
+        if not live_jobs:
+            st.info(
+                "No live API listings matched those exact filters right now. Try broadening the keyword, "
+                "clearing the city filter, or using the LinkedIn / Naukri / Internshala buttons above."
+            )
+        else:
+            st.caption(f"Showing top **{min(len(live_jobs), 15)}** of **{len(live_jobs)}** matched listings.")
+            for job in live_jobs[:15]:
+                with st.container(border=True):
+                    top_l, top_r = st.columns([3.2, 1.0])
+                    with top_l:
+                        meta_parts = [job["company"], job["location"], job["source"]]
+                        if job.get("job_type"):
+                            meta_parts.append(job["job_type"])
+                        if job.get("salary"):
+                            meta_parts.append(job["salary"])
+                        st.markdown(f"**{job['title']}**")
+                        st.caption(" · ".join(meta_parts))
+                    with top_r:
+                        st.markdown(
+                            f"<div style='text-align:right; font-family:JetBrains Mono,monospace; "
+                            f"font-size:1.15rem; font-weight:800; color:#67e8f9;'>{job['match_score']:.1f}% fit</div>",
+                            unsafe_allow_html=True,
+                        )
+                        st.link_button("View / Apply ↗", job["url"], use_container_width=True)
+
+                    if job.get("matched_skills"):
+                        render_badges(job["matched_skills"][:8], kind="ok")
+                    if job.get("missing_skills"):
+                        render_badges(job["missing_skills"][:6], kind="req")
+                    if job.get("summary_snippet"):
+                        with st.expander("Preview job description"):
+                            st.write(job["summary_snippet"])
 
 with tab_plan:
     st.markdown(
