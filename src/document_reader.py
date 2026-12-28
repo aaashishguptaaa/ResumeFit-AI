@@ -10,15 +10,52 @@ from docx import Document
 from pypdf import PdfReader
 
 
+def _extract_pdf_links(reader: PdfReader) -> list[str]:
+    """Collect embedded URI hyperlink targets from PDF annotations."""
+    links: list[str] = []
+    for page in reader.pages:
+        annots = page.get("/Annots")
+        if not annots:
+            continue
+        for annot_ref in annots:
+            try:
+                annot = annot_ref.get_object()
+                action = annot.get("/A")
+                if action and "/URI" in action:
+                    uri = str(action["/URI"]).strip()
+                    if uri:
+                        links.append(uri)
+            except Exception:
+                continue
+    return links
+
+
+def _extract_docx_links(doc: Document) -> list[str]:
+    """Collect external hyperlink targets embedded in a DOCX file."""
+    links: list[str] = []
+    for rel in doc.part.rels.values():
+        try:
+            if getattr(rel, "is_external", False) and rel.target_ref:
+                links.append(str(rel.target_ref).strip())
+        except Exception:
+            continue
+    return links
+
+
 def extract_resume_text(uploaded_file: Any) -> str:
-    """Extract plain text from an uploaded PDF, DOCX, or TXT file."""
+    """Extract plain text (plus embedded profile links) from PDF, DOCX, or TXT."""
     filename = getattr(uploaded_file, "name", "").lower()
     raw_bytes = uploaded_file.getvalue()
 
     if filename.endswith(".pdf"):
         reader = PdfReader(BytesIO(raw_bytes))
         pages = [page.extract_text() or "" for page in reader.pages]
-        return "\n".join(pages).strip()
+        links = _extract_pdf_links(reader)
+        body = "\n".join(pages).strip()
+        if links:
+            unique_links = dict.fromkeys(links)
+            body = f"{body}\n" + "\n".join(unique_links) if body else "\n".join(unique_links)
+        return body
 
     if filename.endswith(".docx"):
         doc = Document(BytesIO(raw_bytes))
@@ -29,6 +66,9 @@ def extract_resume_text(uploaded_file: Any) -> str:
                 row_text = " | ".join(cell.text.strip() for cell in row.cells if cell.text.strip())
                 if row_text:
                     paragraphs.append(row_text)
+        links = _extract_docx_links(doc)
+        if links:
+            paragraphs.extend(dict.fromkeys(links))
         return "\n".join(paragraphs).strip()
 
     if filename.endswith(".txt"):
@@ -48,8 +88,8 @@ def extract_resume_signals(text: str) -> dict[str, Any]:
     words = re.findall(r"\b[\w+#.-]+\b", text)
     email_found = bool(re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", text))
     phone_found = bool(re.search(r"(\+?\d[\d\s\-().]{8,}\d)", text))
-    linkedin_found = bool(re.search(r"linkedin\.com/in/|linkedin", text, re.IGNORECASE))
-    github_found = bool(re.search(r"github\.com/|github", text, re.IGNORECASE))
+    linkedin_found = bool(re.search(r"linkedin\.com/(?:in|pub|company)/[\w-]+|linkedin\.com/[\w-]+", text, re.IGNORECASE))
+    github_found = bool(re.search(r"github\.com/[\w-]+", text, re.IGNORECASE))
 
     section_patterns = {
         "Summary / Profile": r"\b(summary|objective|profile|about me)\b",

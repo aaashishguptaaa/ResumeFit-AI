@@ -802,10 +802,19 @@ def render_role_list(roles: list[dict[str, Any]]) -> None:
     st.markdown("\n".join(chunks), unsafe_allow_html=True)
 
 
-def render_ring_gauge(value: float, caption: str, subtitle: str, grad_id: str = "g1", c1: str = "#22d3ee", c2: str = "#a855f7") -> None:
+def render_ring_gauge(
+    value: float,
+    caption: str,
+    subtitle: str,
+    grad_id: str = "g1",
+    c1: str = "#22d3ee",
+    c2: str = "#a855f7",
+    suffix: str = "%",
+) -> None:
     clamped = max(min(float(value), 100.0), 0.0)
     circumference = 339.29
     offset = circumference * (1.0 - clamped / 100.0)
+    num_size = "1.35rem" if len(suffix) > 1 else "1.75rem"
     st.markdown(
         f"""
 <div class="ring-panel">
@@ -821,7 +830,7 @@ def render_ring_gauge(value: float, caption: str, subtitle: str, grad_id: str = 
 <circle class="ring-val" cx="64" cy="64" r="54" stroke="url(#{html.escape(grad_id)})" style="stroke-dashoffset:{offset:.2f};"></circle>
 </svg>
 <div class="ring-text">
-<div class="ring-num">{clamped:.0f}%</div>
+<div class="ring-num" style="font-size:{num_size};">{clamped:.0f}{html.escape(suffix)}</div>
 <div class="ring-lbl">{html.escape(subtitle)}</div>
 </div>
 </div>

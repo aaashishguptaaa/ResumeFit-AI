@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.env
+.streamlit/secrets.toml
+.vscode
+.idea
+.DS_Store
+tests
+.pytest_cache

@@ -6,10 +6,11 @@ import os
 from typing import Any
 
 from google import genai
+from google.genai import types
 
 DEFAULT_MODEL_CANDIDATES = [
-    "gemini-3.5-flash",
     "gemini-2.5-flash",
+    "gemini-2.0-flash",
     "gemini-flash-latest",
 ]
 
@@ -44,18 +45,28 @@ def _friendly_auth_error(exc: Exception) -> str | None:
     return None
 
 
-def _generate_with_fallback(api_key: str, prompt: str) -> str:
+def _generate_with_fallback(
+    api_key: str,
+    prompt: str,
+    system_instruction: str | None = None,
+) -> str:
     cleaned_key = _clean_api_key(api_key)
     if not cleaned_key:
         return "Gemini API key is missing. Add `GEMINI_API_KEY` in your `.env` file or Streamlit Secrets."
 
     client = genai.Client(api_key=cleaned_key)
+    config = (
+        types.GenerateContentConfig(system_instruction=system_instruction)
+        if system_instruction
+        else None
+    )
     last_error: Exception | None = None
     for model_name in _model_candidates():
         try:
             response = client.models.generate_content(
                 model=model_name,
                 contents=prompt,
+                config=config,
             )
             if response and response.text:
                 return response.text.strip()
@@ -82,8 +93,11 @@ def build_study_roadmap(
     req_str = ", ".join(required_missing) if required_missing else "None"
     pref_str = ", ".join(preferred_missing) if preferred_missing else "None"
 
-    prompt = f"""You are a pragmatic senior engineering mentor.
-Create a focused 4-week study roadmap for a candidate aiming for: {role_name}.
+    system_instruction = (
+        "You are a pragmatic senior engineering mentor. Keep plans concise, "
+        "concrete, practical, and free of fluff."
+    )
+    prompt = f"""Create a focused 4-week study roadmap for a candidate aiming for: {role_name}.
 
 Priority gaps (Required skills missing): {req_str}
 Bonus gaps (Preferred skills missing): {pref_str}
@@ -93,9 +107,8 @@ Format cleanly in Markdown with:
 - **Week 1** through **Week 4**, each containing:
   - **Focus:** main topics/skills
   - **Hands-on Task:** one small, concrete deliverable or mini-project
-  - **Proof for Resume:** one example bullet point they can add after finishing it
-Keep it concise, practical, and free of fluff."""
-    return _generate_with_fallback(api_key, prompt)
+  - **Proof for Resume:** one example bullet point they can add after finishing it"""
+    return _generate_with_fallback(api_key, prompt, system_instruction=system_instruction)
 
 
 def ask_resume_coach(
@@ -114,9 +127,13 @@ def ask_resume_coach(
         transcript_lines.append(f"{speaker}: {msg['content']}")
     transcript = "\n".join(transcript_lines) if transcript_lines else "No prior messages."
 
-    prompt = f"""You are ResumeFit AI, a crisp, practical technical resume coach.
-
-TARGET ROLE: {role_result['role']}
+    system_instruction = (
+        "You are ResumeFit AI, a crisp, practical technical resume coach. "
+        "Be specific, direct, and grounded in the candidate's actual resume text. "
+        "When rewriting bullets, use strong action verbs and realistic measurable placeholders (e.g., [X%]). "
+        "Never fabricate fake work experience. Use clean Markdown with short bullets."
+    )
+    prompt = f"""TARGET ROLE: {role_result['role']}
 WEIGHTED MATCH SCORE: {role_result['match_score']}%
 ATS READINESS SCORE: {ats_result['total_score']}/100
 REQUIRED SKILLS MATCHED: {', '.join(role_result['required_matched']) or 'None'}
@@ -135,11 +152,5 @@ RECENT CONVERSATION:
 {transcript}
 
 CANDIDATE QUESTION:
-{user_question}
-
-INSTRUCTIONS:
-- Be specific, direct, and grounded in the candidate's actual resume text.
-- When rewriting bullets, use strong action verbs + realistic measurable placeholders (e.g., [X%]).
-- Never fabricate fake work experience.
-- Use clean Markdown formatting with short bullets."""
-    return _generate_with_fallback(api_key, prompt)
+{user_question}"""
+    return _generate_with_fallback(api_key, prompt, system_instruction=system_instruction)

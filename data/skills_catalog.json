@@ -4,10 +4,10 @@
     "JavaScript": ["javascript", "js", "es6"],
     "TypeScript": ["typescript", "ts"],
     "Java": ["java"],
-    "C": ["c"],
+    "C": ["c programming", "c language", "c/c++", "ansi c", "embedded c"],
     "C++": ["c++", "cpp"],
     "C#": ["c#", "csharp"],
-    "Go": ["golang", "go"],
+    "Go": ["golang", "go programming", "go language"],
     "Rust": ["rust"],
     "SQL": ["sql"],
     "R": ["r language"],
@@ -81,7 +81,7 @@
     "Terraform": ["terraform"],
     "Linux": ["linux", "ubuntu"],
     "Nginx": ["nginx"],
-    "Git": ["git", "github", "gitlab"],
+    "Git": ["git", "git version control", "git flow"],
     "Monitoring": ["prometheus", "grafana", "datadog"]
   },
   "Security & Testing": {
@@ -91,6 +91,6 @@
     "Network Security": ["network security", "firewalls", "wireshark", "nmap"],
     "SIEM": ["siem", "splunk", "qradar"],
     "Penetration Testing": ["penetration testing", "pentesting", "burp suite", "metasploit"],
-    "OAuth / JWT": ["oauth", "jwt", "authentication"]
+    "OAuth / JWT": ["oauth", "oauth2", "oauth 2.0", "jwt", "json web token", "openid connect", "oidc"]
   }
 }
