@@ -35,6 +35,7 @@ All resume parsing runs **in memory** for the active session and is never stored
 | **Alias-Aware Skill Engine** | Matches **156 canonical skills across 13 categories** (tech + non-tech), resolving synonyms (`k8s` → `Kubernetes`, `ga4` → `Google Analytics`) and preventing false positives (`C`, `Go`, URLs). |
 | **Weighted Role Matching** | Ranks **24 career tracks** across tech, business, finance, marketing, design, HR, ops, engineering, healthcare & education (plus any pasted custom JD) using **75% required / 25% preferred** scoring. |
 | **Universal AI Analyzer** | Uses **Gemini + Pydantic structured JSON** to analyze resumes from *any* profession and score exact must-have vs nice-to-have fit against any pasted job description. |
+| **Safe Live Jobs Discovery** | Generates one-click pre-filtered links for **LinkedIn, Naukri, Indeed, Internshala, Wellfound & Google Jobs**, plus ranks live open listings from **Remotive & Arbeitnow** public APIs (no scraping). |
 | **Fair 100-Point ATS Checker** | Audits contact & portfolio/GitHub links, core/equivalent headings, universal impact metrics (`$`, `₹`, `€`, `£`, `%`, leads, revenue, patients), action verbs, skills, and length. |
 | **Interactive Visuals** | Midnight glassmorphic UI with animated SVG gauges, progress bars, Plotly comparison bars, radar chart, and skill donut chart. |
 | **4-Week Gemini Roadmap** | Generates a concrete weekly study plan with hands-on tasks and sample resume bullets for missing skills, stored per role. |
@@ -58,8 +59,8 @@ Upload Resume (PDF / DOCX / TXT) + Optional Job Description
               │                         │
               └────────────┬────────────┘
                            ▼
-             app.py (6-Tab Animated Dashboard)
-  Role Matches · Universal AI · ATS Checker · Skill Gaps · Roadmap · Coach
+             app.py (7-Tab Animated Dashboard)
+Role Matches · Universal AI · ATS · Skill Gaps · Live Jobs · Roadmap · Coach
               │                         │
               ▼                         ▼
      src/gemini_client.py       src/pdf_export.py
@@ -96,8 +97,9 @@ ResumeFit-AI/
 └── src/
     ├── __init__.py
     ├── ats_scorer.py        # 100-point ATS readiness scoring engine
-    ├── document_reader.py   # PDF, DOCX, and TXT parser + structural signal extractor
-    ├── gemini_client.py     # Direct google-genai client with model fallback
+    ├── document_reader.py   # PDF, DOCX, and TXT parser + hyperlink/signal extractor
+    ├── gemini_client.py     # Direct google-genai client with Pydantic structured output
+    ├── job_finder.py        # Safe portal deep links + Remotive/Arbeitnow API ranking
     ├── pdf_export.py        # Styled FPDF report generator
     ├── skill_engine.py      # Alias-aware extraction & weighted scoring
     └── styles.py            # Glassmorphic CSS, animations, and reusable UI widgets
