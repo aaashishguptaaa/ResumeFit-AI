@@ -66,4 +66,32 @@ DocuQuery Semantic Search
 EDUCATION
 M.Sc. in Data Science | Tech Institute | 2021 - 2023
 """,
+    "Digital Marketing Specialist (Sample)": """Priya Sharma
+priya.sharma@example.com | +91 98765 43210 | linkedin.com/in/priyasharma-mktg | https://priyasharma.portfolio.example
+
+SUMMARY
+Performance-driven Digital Marketing Specialist with 3+ years of experience growing organic traffic, paid acquisition, and customer retention for B2C and SaaS brands.
+
+SKILLS
+Marketing: SEO, SEM / Google Ads, Social Media Marketing, Content Marketing, Copywriting, Email Marketing, Conversion Optimization
+Analytics & CRM: Google Analytics, HubSpot, A/B Testing, Market Research, OKRs / KPIs
+Creative & Productivity: Canva, Microsoft Excel, PowerPoint
+
+EXPERIENCE
+Digital Marketing Specialist | BrightCart Commerce | 2023 - Present
+- Grew organic search traffic by 78% in 9 months through technical SEO, keyword clustering, and editorial calendar execution.
+- Managed Rs 18L quarterly Google Ads and Meta Ads budgets, improving ROAS from 2.4x to 3.9x and cutting CPA by 29%.
+- Launched automated HubSpot email drip campaigns across 45,000+ subscribers, increasing repeat purchases by 22%.
+- Collaborated with design and product teams to run landing-page A/B tests that lifted checkout conversion by 16%.
+
+Marketing Executive | GrowthNest Media | 2022 - 2023
+- Produced 60+ SEO blog posts and social media campaigns generating 1,400+ qualified leads.
+- Presented monthly Google Analytics (GA4) funnel dashboards and KPI insights to leadership.
+
+ACHIEVEMENTS
+- HubSpot Content Marketing & Google Ads Search Certified (2024).
+
+EDUCATION
+MBA in Marketing | National School of Business | 2020 - 2022
+""",
 }

@@ -73,6 +73,24 @@ def test_sample_resumes_rank_expected_roles_first() -> None:
     ml_ranked = match_careers(ml_skills, careers)
     assert ml_ranked[0]["role"] == "AI / ML Engineer"
 
+    mkt_skills = flatten_skills(extract_skills_from_text(SAMPLE_RESUMES["Digital Marketing Specialist (Sample)"], catalog))
+    mkt_ranked = match_careers(mkt_skills, careers)
+    assert mkt_ranked[0]["role"] == "Digital Marketing Specialist"
+
+
+def test_non_tech_domain_skills_detected() -> None:
+    finance_found = _skills("CPA with Financial Modeling, SAP, Tally, Auditing, and Microsoft Excel.")
+    assert {"Financial Modeling", "SAP", "Tally", "Auditing", "Microsoft Excel"}.issubset(finance_found)
+
+    hr_found = _skills("Managed Talent Acquisition, Recruitment, Onboarding, and Payroll.")
+    assert {"Talent Acquisition", "Recruitment", "Onboarding", "Payroll"}.issubset(hr_found)
+
+    eng_found = _skills("Mechanical design using AutoCAD, SolidWorks, ANSYS, and MATLAB.")
+    assert {"AutoCAD", "SolidWorks", "ANSYS", "MATLAB"}.issubset(eng_found)
+
+    health_found = _skills("Experienced in Patient Care, Clinical Documentation, HIPAA, and EHR.")
+    assert {"Patient Care", "Clinical Documentation", "HIPAA", "EHR / EMR"}.issubset(health_found)
+
 
 def test_weighted_scoring_prioritizes_required_skills() -> None:
     role = {

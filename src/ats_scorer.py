@@ -18,7 +18,7 @@ def compute_ats_score(signals: dict[str, Any], total_skills: int) -> dict[str, A
         contact_pts += 5
     if signals.get("linkedin_found"):
         contact_pts += 4
-    if signals.get("github_found"):
+    if signals.get("portfolio_found") or signals.get("github_found"):
         contact_pts += 4
     score += contact_pts
     checks.append({
@@ -29,7 +29,7 @@ def compute_ats_score(signals: dict[str, Any], total_skills: int) -> dict[str, A
         "tip": (
             "Great—your core contact details and profile links are visible."
             if contact_pts >= 16
-            else "Include email, phone, LinkedIn, and GitHub URLs in plain text."
+            else "Include email, phone, LinkedIn, and a portfolio/GitHub/website URL in plain text."
         ),
     })
 
@@ -63,7 +63,7 @@ def compute_ats_score(signals: dict[str, Any], total_skills: int) -> dict[str, A
         "tip": (
             f"Found {quant_count} measurable impact metrics."
             if quant_count >= 4
-            else "Add numbers, percentages, latency drops, or user counts to bullet points."
+            else "Add numbers, percentages, budgets, revenue, leads, or volume figures to bullet points."
         ),
     })
 
@@ -79,11 +79,11 @@ def compute_ats_score(signals: dict[str, Any], total_skills: int) -> dict[str, A
         "tip": (
             f"Strong phrasing with {verb_count} action verbs detected."
             if verb_count >= 6
-            else "Start bullets with strong verbs like Built, Optimized, Deployed, or Led."
+            else "Start bullets with strong verbs like Managed, Built, Led, Delivered, Grew, or Optimized."
         ),
     })
 
-    # 5. Technical skill density (10 pts)
+    # 5. Skill density (10 pts)
     skill_pts = min(total_skills, 10)
     score += skill_pts
     checks.append({
@@ -92,9 +92,9 @@ def compute_ats_score(signals: dict[str, Any], total_skills: int) -> dict[str, A
         "max": 10,
         "passed": total_skills >= 8,
         "tip": (
-            f"Detected {total_skills} distinct technical skills."
+            f"Detected {total_skills} distinct role-relevant skills."
             if total_skills >= 8
-            else "Include more specific tools, frameworks, and languages relevant to your target role."
+            else "List more specific tools, methodologies, or competencies relevant to your target role."
         ),
     })
 

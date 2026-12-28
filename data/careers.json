@@ -64,5 +64,83 @@
     "summary": "Solves broad engineering problems across algorithms, backend logic, databases, and collaborative delivery.",
     "required": ["Python", "Git", "SQL", "REST API", "Unit Testing"],
     "preferred": ["Java", "C++", "JavaScript", "Docker", "Linux", "PostgreSQL", "CI/CD"]
+  },
+  {
+    "role": "Product Manager",
+    "summary": "Owns product strategy, roadmaps, user research, and cross-functional execution from discovery to launch.",
+    "required": ["Product Roadmap", "Stakeholder Management", "Agile / Scrum", "OKRs / KPIs", "User Research"],
+    "preferred": ["Jira", "Product Analytics", "A/B Testing", "SQL", "Figma", "Confluence", "Business Strategy"]
+  },
+  {
+    "role": "Business Analyst",
+    "summary": "Translates business problems into requirements, dashboards, process improvements, and actionable insights.",
+    "required": ["Microsoft Excel", "SQL", "Stakeholder Management", "Market Research", "PowerPoint"],
+    "preferred": ["Data Visualization", "OKRs / KPIs", "Agile / Scrum", "Jira", "Business Strategy", "Statistics"]
+  },
+  {
+    "role": "UI/UX Designer",
+    "summary": "Designs intuitive, accessible digital experiences through research, wireframes, prototypes, and visual systems.",
+    "required": ["UI/UX Design", "Figma", "Wireframing", "Prototyping", "User Research"],
+    "preferred": ["Adobe Photoshop", "Adobe Illustrator", "Typography", "Brand Identity", "HTML", "CSS"]
+  },
+  {
+    "role": "Graphic Designer / Creative",
+    "summary": "Produces compelling visual assets, brand identities, and multimedia content for digital and print campaigns.",
+    "required": ["Adobe Photoshop", "Adobe Illustrator", "Typography", "Brand Identity", "Canva"],
+    "preferred": ["InDesign", "After Effects", "Adobe Premiere Pro", "Video Editing", "Figma"]
+  },
+  {
+    "role": "Digital Marketing Specialist",
+    "summary": "Drives growth, organic traffic, and conversions through SEO, paid media, content, and analytics.",
+    "required": ["SEO", "Social Media Marketing", "Content Marketing", "Google Analytics", "Copywriting"],
+    "preferred": ["SEM / Google Ads", "Email Marketing", "HubSpot", "Conversion Optimization", "Canva", "A/B Testing"]
+  },
+  {
+    "role": "Sales / Business Development",
+    "summary": "Builds client pipelines, qualifies leads, negotiates contracts, and drives recurring revenue growth.",
+    "required": ["Lead Generation", "Negotiation", "CRM", "Cold Outreach", "PowerPoint"],
+    "preferred": ["Salesforce", "HubSpot", "Market Research", "Business Strategy", "Microsoft Excel", "OKRs / KPIs"]
+  },
+  {
+    "role": "Financial Analyst / Accountant",
+    "summary": "Prepares financial models, forecasts, audits, and compliance reports to support strategic decisions.",
+    "required": ["Microsoft Excel", "Financial Modeling", "Accounting", "Budgeting & Forecasting"],
+    "preferred": ["Auditing", "Taxation", "SAP", "Tally", "QuickBooks", "Risk Management", "PowerPoint"]
+  },
+  {
+    "role": "HR / Talent Acquisition Specialist",
+    "summary": "Recruits top talent, runs onboarding and employee programs, and builds high-performing teams.",
+    "required": ["Talent Acquisition", "Recruitment", "Onboarding", "Employee Relations"],
+    "preferred": ["Performance Management", "Payroll", "Stakeholder Management", "Microsoft Excel", "OKRs / KPIs"]
+  },
+  {
+    "role": "Operations / Project Manager",
+    "summary": "Coordinates projects, vendors, supply chains, and workflows to deliver targets on time and under budget.",
+    "required": ["Stakeholder Management", "Budgeting & Forecasting", "Microsoft Excel", "OKRs / KPIs", "Vendor Management"],
+    "preferred": ["Agile / Scrum", "Jira", "Supply Chain", "Logistics", "Procurement", "Six Sigma", "Asana"]
+  },
+  {
+    "role": "Content Writer / Copywriter",
+    "summary": "Crafts clear, persuasive articles, landing pages, and brand narratives tailored to audience intent.",
+    "required": ["Copywriting", "Content Marketing", "SEO", "Market Research"],
+    "preferred": ["Social Media Marketing", "Email Marketing", "Google Analytics", "Canva", "Notion"]
+  },
+  {
+    "role": "Mechanical / Civil Engineer",
+    "summary": "Designs, simulates, and delivers physical structures, machinery, and industrial automation systems.",
+    "required": ["AutoCAD", "Microsoft Excel", "Budgeting & Forecasting"],
+    "preferred": ["SolidWorks", "MATLAB", "ANSYS", "CATIA", "Revit", "PLC / SCADA", "Six Sigma"]
+  },
+  {
+    "role": "Healthcare / Clinical Professional",
+    "summary": "Delivers safe, evidence-based patient care supported by accurate clinical records and compliance.",
+    "required": ["Patient Care", "Clinical Documentation", "HIPAA"],
+    "preferred": ["EHR / EMR", "Microsoft Excel", "Stakeholder Management", "Risk Management"]
+  },
+  {
+    "role": "Educator / Teacher",
+    "summary": "Designs engaging curricula, manages diverse classrooms, and tracks measurable student learning outcomes.",
+    "required": ["Curriculum Design", "Classroom Management", "PowerPoint"],
+    "preferred": ["Microsoft Excel", "Canva", "Notion", "OKRs / KPIs"]
   }
 ]

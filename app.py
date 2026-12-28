@@ -13,7 +13,12 @@ from dotenv import load_dotenv
 
 from src.ats_scorer import compute_ats_score
 from src.document_reader import extract_resume_signals, extract_resume_text, normalize_whitespace
-from src.gemini_client import ask_resume_coach, build_study_roadmap
+from src.gemini_client import (
+    analyze_custom_jd_match,
+    analyze_resume_universally,
+    ask_resume_coach,
+    build_study_roadmap,
+)
 from src.pdf_export import build_pdf_report
 from src.sample_resumes import SAMPLE_RESUMES
 from src.skill_engine import (
@@ -61,6 +66,8 @@ def get_pdf_bytes(role_result: dict, ats_result: dict, roadmap_text: str) -> byt
 def _reset_session_outputs() -> None:
     st.session_state.pop("rf_chat", None)
     st.session_state.pop("rf_roadmaps", None)
+    st.session_state.pop("rf_universal_ai", None)
+    st.session_state.pop("rf_jd_ai", None)
     st.session_state.pop("focus_role_select", None)
 
 
@@ -175,9 +182,10 @@ with st.spinner("Analyzing resume structure, skills, and role fit..."):
     ranked_roles = match_careers(all_skills, careers, custom_jd_text=custom_jd, catalog=catalog)
 
 if not all_skills:
-    st.warning("No technical skills were detected in this document. Try uploading a text-based PDF, DOCX, or TXT resume.")
-    render_footer()
-    st.stop()
+    st.info(
+        "No skills matched the built-in catalog for this profession yet—your full **ATS audit**, "
+        "**AI Coach**, and **Universal AI** analyzer (open the **Universal AI** tab!) still work for any field."
+    )
 
 top_roles = ranked_roles[:5]
 best_role = top_roles[0]
@@ -185,12 +193,13 @@ runner_up = top_roles[1] if len(top_roles) > 1 else None
 
 render_kpis(
     skill_count=len(all_skills),
-    best_role=best_role["role"],
+    best_role=best_role["role"] if all_skills else "Use Universal AI",
     match_score=best_role["match_score"],
     ats_score=ats_result["total_score"],
 )
 
-render_spotlight(best_role, runner_up)
+if all_skills:
+    render_spotlight(best_role, runner_up)
 
 role_map = {r["role"]: r for r in ranked_roles}
 selected_role_name = st.selectbox(
@@ -200,9 +209,10 @@ selected_role_name = st.selectbox(
 )
 focus_role = role_map[selected_role_name]
 
-tab_roles, tab_ats, tab_gaps, tab_plan, tab_coach = st.tabs(
+tab_roles, tab_universal, tab_ats, tab_gaps, tab_plan, tab_coach = st.tabs(
     [
         "Role Matches",
+        "Universal AI",
         "ATS Checker",
         "Skill Gaps",
         "4-Week Roadmap",
@@ -273,7 +283,111 @@ with tab_roles:
 
     st.divider()
     st.markdown("#### Extracted Skills by Category")
-    render_skill_groups(categorized_skills)
+    if categorized_skills:
+        render_skill_groups(categorized_skills)
+    else:
+        st.caption("No catalog skills matched. Open the **Universal AI** tab to extract skills for any profession with Gemini.")
+
+with tab_universal:
+    st.markdown(
+        """
+<div class="plan-banner">
+<div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#67e8f9;">
+Universal Structured AI Analyzer &middot; Any Profession &middot; Any JD
+</div>
+<div style="font-size:1.05rem; font-weight:700; color:#f8fafc; margin-top:4px;">
+Works for tech, business, finance, marketing, design, HR, core engineering, healthcare, law, teaching &amp; more.
+</div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+    u_col1, u_col2 = st.columns(2)
+    with u_col1:
+        if st.button("Analyze Resume (Any Field)", use_container_width=True, key="btn_universal_ai"):
+            with st.spinner("Running Pydantic-validated Gemini analysis..."):
+                data, err = analyze_resume_universally(clean_text, resolve_gemini_key())
+                if err:
+                    st.error(err)
+                else:
+                    st.session_state["rf_universal_ai"] = data
+                    st.toast("Universal AI analysis ready!", icon="✨")
+    with u_col2:
+        if st.button(
+            "Score Exact Fit vs Pasted JD",
+            use_container_width=True,
+            disabled=not bool(custom_jd.strip()),
+            key="btn_jd_ai",
+        ):
+            with st.spinner("Comparing resume against target JD with Gemini..."):
+                data, err = analyze_custom_jd_match(clean_text, custom_jd, resolve_gemini_key())
+                if err:
+                    st.error(err)
+                else:
+                    st.session_state["rf_jd_ai"] = data
+                    st.toast("JD fit report ready!", icon="🎯")
+        if not custom_jd.strip():
+            st.caption("Paste a target job description in the sidebar to enable exact JD matching.")
+
+    jd_ai = st.session_state.get("rf_jd_ai")
+    if jd_ai:
+        st.divider()
+        st.markdown(f"#### Custom JD Fit: {jd_ai['job_title']} ({jd_ai['domain']})")
+        j_left, j_right = st.columns([0.85, 1.45], gap="large")
+        with j_left:
+            render_ring_gauge(
+                value=jd_ai["match_score"],
+                caption=jd_ai["job_title"],
+                subtitle="JD Fit",
+                grad_id="jdAiRing",
+                c1="#22d3ee",
+                c2="#a855f7",
+            )
+        with j_right:
+            st.markdown("**Must-Have Matched**")
+            render_badges(jd_ai.get("must_have_matched", []), kind="ok", empty_text="None detected.")
+            st.markdown("**Must-Have Missing**")
+            render_badges(jd_ai.get("must_have_missing", []), kind="req", empty_text="All must-haves covered!")
+            st.markdown("**Nice-to-Have Matched**")
+            render_badges(jd_ai.get("nice_to_have_matched", []), kind="ok", empty_text="None detected.")
+            st.markdown("**Nice-to-Have Missing**")
+            render_badges(jd_ai.get("nice_to_have_missing", []), kind="pref", empty_text="All nice-to-haves covered!")
+        if jd_ai.get("tailoring_tips"):
+            st.markdown("##### Tailoring Recommendations")
+            for tip in jd_ai["tailoring_tips"]:
+                st.markdown(f"- {tip}")
+
+    uni = st.session_state.get("rf_universal_ai")
+    if uni:
+        st.divider()
+        st.markdown(f"#### Detected Profile: **{uni['detected_domain']}** · {uni['experience_level']}")
+        st.write(uni["summary"])
+
+        if uni.get("extracted_skills"):
+            st.markdown("##### AI-Extracted Skills & Competencies")
+            render_badges(uni["extracted_skills"], kind="neutral", empty_text="None extracted.")
+
+        s_col, i_col = st.columns(2, gap="large")
+        with s_col:
+            st.markdown("##### Key Strengths")
+            for item in uni.get("strengths", []):
+                st.markdown(f"- {item}")
+        with i_col:
+            st.markdown("##### Highest-Impact Improvements")
+            for item in uni.get("improvement_areas", []):
+                st.markdown(f"- {item}")
+
+        if uni.get("suggested_roles"):
+            st.markdown("##### Best-Fit Roles Suggested by AI")
+            for idx, sr in enumerate(uni["suggested_roles"], start=1):
+                with st.container(border=True):
+                    st.markdown(f"**#{idx} {sr['role']}** — **{sr['fit_score']}% fit**")
+                    st.caption(sr["reason"])
+                    if sr.get("matched_skills"):
+                        render_badges(sr["matched_skills"], kind="ok")
+                    if sr.get("missing_skills"):
+                        render_badges(sr["missing_skills"], kind="req")
 
 with tab_ats:
     g_col, c_col = st.columns([0.9, 1.4], gap="large")
